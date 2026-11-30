@@ -414,7 +414,8 @@ async function assessSpend(k,amount,notice){if(!aiOnline||!s.monitor||!s.approve
 // The export deliberately excludes bank names, comparisons, rates and account data.
 function exportBudgetPDF(){
  const report=document.getElementById('printReport');report.replaceChildren();
- const x=stats(2),g=s.goal,plan=s.approved?.budget||s.draft||x.cats;
+ const x=stats(2),g=s.goal,plan=s.monthBudget||s.approved?.budget||s.draft||x.cats;
+ const normalPlan=s.approved?.budget||s.draft||x.cats;
  function add(tag,text){const el=document.createElement(tag);el.textContent=text;report.appendChild(el);return el}
  function table(headers,rows){const t=document.createElement('table'),head=t.createTHead().insertRow();
   for(const title of headers){const th=document.createElement('th');th.textContent=title;head.appendChild(th)}
@@ -425,25 +426,27 @@ function exportBudgetPDF(){
  add('p','Ngày tạo: '+new Date().toLocaleDateString('vi-VN')+' · Khu vực: '+(g.city||'Chưa chọn'));
  add('h2','Ngân sách tháng');
  const current=x.expenses,proposed=Object.values(plan).reduce((a,b)=>a+(Number(b)||0),0);
+ const regular=Object.values(normalPlan).reduce((a,b)=>a+(Number(b)||0),0);
+ const tracked=s.approved?sum(C.map(([k])=>Math.max(Number(plan[k])||0,Number(s.actual[k])||0))):proposed;
  table(['Chỉ tiêu','Giá trị'],[
   ['Thu nhập/tháng',numV(x.income)],['Tổng chi hiện tại/tháng',numV(current)],
-  ['Tổng chi theo kế hoạch/tháng',numV(proposed)],['Nghĩa vụ nợ/tháng',numV(g.debt)],
+  ['Ngân sách tháng đang theo dõi',numV(proposed)],['Chi phí tháng này theo thực tế đã ghi',numV(tracked)],['Chi phí cơ sở các tháng sau',numV(regular)],['Nghĩa vụ nợ/tháng',numV(g.debt)],
   ['Quỹ dự phòng/tháng',numV(g.reserve)],
-  ['Dư hoặc thiếu/tháng theo kế hoạch',numV(x.income-proposed-g.debt-g.reserve)],
+  ['Dư hoặc thiếu tháng hiện tại',numV(x.income-tracked-g.debt-g.reserve)],
   ['Mục tiêu',g.name||'Chưa đặt'],['Giá mục tiêu',numV(g.price)],
   ['Đã tích lũy',numV(g.saved)],['Thời hạn kế hoạch',String(g.months)+' tháng']]);
  add('h2','Chi tiêu theo danh mục');
- table(['Khoản chi','Hiện tại','Kế hoạch'],C.map(([id,label])=>[label,numV(x.cats[id]),numV(plan[id]??x.cats[id])]));
+ table(['Khoản chi','Lịch sử gần nhất','Ngân sách tháng này','Đã chi tháng này'],C.map(([id,label])=>[label,numV(x.cats[id]),numV(plan[id]??x.cats[id]),numV(s.approved?(s.actual[id]||0):0)]));
  add('h2','Lộ trình thu – chi (12 tháng)');
  let accumulated=Number(g.saved)||0;
  const inflation=(Number(g.inflation)||0)/100;
  const rows=[];
  for(let m=1;m<=12;m++){
-   const expense=proposed*Math.pow(1+inflation,m/12),cashflow=x.income-expense-(Number(g.debt)||0)-(Number(g.reserve)||0);
+   const expense=m===1?tracked:regular*Math.pow(1+inflation,(m-1)/12),cashflow=x.income-expense-(Number(g.debt)||0)-(Number(g.reserve)||0);
    accumulated+=cashflow;rows.push(['Tháng '+m,numV(x.income),numV(expense),numV(cashflow),numV(accumulated)]);
  }
  table(['Kỳ','Thu nhập','Chi phí','Dư / thiếu','Tích lũy'],rows);
- const foot=add('p','Chỉ là mô phỏng: thu nhập, nợ và dự phòng giả định cố định. Giá chi tiêu có thể biến động khác kịch bản lạm phát đã chọn. Không bảo đảm thời gian đạt mục tiêu.');
+ const foot=add('p','Chỉ là mô phỏng: chi phí đột xuất và ngân sách đã chỉnh chỉ áp dụng cho tháng hiện tại; từ tháng 2 dùng ngân sách cơ sở. Thu nhập, nợ và dự phòng giả định cố định. Không bảo đảm thời gian đạt mục tiêu.');
  foot.className='fineprint';
  window.print();
 }
