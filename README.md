@@ -57,3 +57,19 @@ Do not enter real bank credentials, OTPs, personal identifiers, or sensitive fin
 - PDF print action tested to include only income/expenses/cash-flow.
 - Mock Gemini request and bound-check tests passed.
 - Live Render deployment and actual Google inference remain to be confirmed in your account.
+
+## Adaptive planning & unexpected expenses (30 Nov 2026)
+
+GoalWise V13 now treats an **unrealistic deadline** as an opportunity to adjust the plan, not as a form error. Budget values continue to be calculated with deterministic arithmetic even if Gemini cannot answer.
+
+- If a 2-month goal cannot be funded, the Plan screen displays the **monthly gap** and, when a feasible date exists within 120 months, a **longer suggested deadline**. Gemini can choose and explain one of the precomputed responses (extend, review flexible spending, increase cash flow, or monitor first). It cannot invent a bank rate, salary, date or expenditure amount.
+- If the chosen goal cannot be funded even with a longer horizon, GoalWise states that no feasible date was found under the assumptions. Users can still navigate and choose a **recovery/monitoring plan**. The banking stage remains restricted until the budget is appropriate for saving.
+- In Monitoring, enable simulated tracking and tap **Y tế đột xuất +500.000 ₫** to test a new health expense where the previous budget was zero. The system records the cost immediately and previews how much can be moved from **subscriptions, leisure and shopping**, respecting category locks, user-confirmed floors and spending already incurred. Housing, health, education and other essential categories are never cut to fund medical needs.
+- A Gemini **adapt** task may choose the priority of flexible categories and provide an explanation, but the browser independently computes every amount and protects category bounds. Without Gemini, the same scenario works using fixed priority.
+- The preview does **not** silently update the user's approved budget. Tap **Áp dụng cho tháng này** to accept. If the movable balance is insufficient, GoalWise displays the uncovered amount and the reduced savings outlook. Rejecting the preview leaves the old plan intact while actual spending remains recorded.
+- The extra medical cost is a **one-off current-month scenario**. The approved baseline for following months is not overwritten. The income/expense PDF shows current recorded spending and this month's adjusted budget; future projection rows use the normal budget.
+- When the user's historic amount is changed to zero, an obsolete minimum-spending input is clamped to the new current amount, preventing the older validation dead-end. Confirmation is still explicitly required to approve a plan.
+
+**How to test:** Run Render with `python app.py`, open Plan and choose a target that exceeds savings capacity; then test the adjusted deadline and recovery navigation. After approving a sample plan, enable Monitor → choose Y tế +500.000 ₫ → inspect preview → tap Gemini explanation (optional) → confirm or decline. Use a second larger medical expense to verify that uncovered costs are explained instead of causing a crash.
+
+**Limitations:** In-app financial information is illustrative. The scenario uses synthetic transactions, not live MoMo transaction feeds, and the price-context database cannot verify category-level expenses by location. A Free Tier model or API key may lack access/quota; successful provider inference on the user’s Render account still must be tested.
