@@ -225,6 +225,68 @@ function contextHtml(){let g=s.goal,city=g.city==='HN'?'Hà Nội: SCOLI 100':g.
 function sourceHtml(){return '<details><summary>Cơ sở đề xuất và giới hạn dữ liệu</summary>'+sources.map(a=>'<p><a target="_blank" rel="noopener" href="'+a[2]+'">'+a[0]+' · '+a[1]+'</a><br><small>'+a[3]+'</small></p>').join('')+'<small>Nguồn kế thừa từ database nghiên cứu, chưa kiểm tra trực tuyến trong bản này. Ngưỡng 75/90/100% và dữ liệu giao dịch là giả định demo.</small></details>'}
 function bar(p,c='var(--bright)'){return '<div class="bar"><i style="width:'+Math.min(100,Math.max(0,p))+'%;background:'+c+'"></i></div>'}
 function header(t,d){return '<h1>'+t+'</h1>'+(d?'<p class="muted">'+d+'</p>':'')}
+function goalAdaptOptions(e){
+ const options=[],later=alternativeMonths(e.after),gap=Math.max(0,e.required-e.after);
+ if(later!==null)options.push({id:'extend',label:'Giãn thời hạn đến '+later+' tháng',months:later});
+ options.push({id:'review',label:'Rà soát khoản linh hoạt nhưng không cắt chi phí thiết yếu'});
+ if(gap>0)options.push({id:'income',label:'Cần cải thiện dòng tiền khoảng '+cash(gap)+'/tháng nếu giữ nguyên hạn'});
+ options.push({id:'monitor',label:'Theo dõi cân đối trước khi tiếp tục tiết kiệm'});
+ return options;
+}
+function adaptiveGoalHtml(e){
+ if(e.feasible)return '';
+ const options=goalAdaptOptions(e),later=alternativeMonths(e.after);
+ const explain=e.after>0
+  ?'Với mức có thể dành '+cash(e.after)+'/tháng, '+(later!==null?'thời hạn phù hợp hơn khoảng '+later+' tháng.':'chưa tìm thấy mốc đạt mục tiêu trong 120 tháng theo giả định.')
+  :'Thu chi hiện chưa có phần dư để dành. Tăng thời hạn đơn thuần sẽ không giải quyết thâm hụt.';
+ const advice=s.adaptiveAdvice?.mode==='goal'?(('<div class="good"><strong>'+(s.adaptiveAdvice.source==='Gemini'?'Gemini đề xuất: ':'Gợi ý dự phòng: ')+esc(s.adaptiveAdvice.label)+'</strong><p>'+esc(s.adaptiveAdvice.reason)+'</p></div>')):'';
+ return '<div class="card" id="goalAlternatives"><h2>Khi mục tiêu chưa khả thi</h2>'
+  +'<p class="note">Không bị kẹt: bạn vẫn có thể tiếp tục theo dõi, thay đổi thời hạn hoặc điều chỉnh thu nhập/chi tiêu.</p>'
+  +'<div class="warn">Cần cải thiện thêm khoảng <strong>'+cash(Math.max(0,e.required-e.after))+'/tháng</strong> để đạt đúng '+e.g.months+' tháng. '+explain+'</div>'
+  +advice
+  +'<div class="actions">'
+  +(later!==null?'<button onclick="extendGoal()">Thử kéo dài đến '+later+' tháng</button>':'')
+  +'<button class="secondary" onclick="askAdaptation(&quot;goal&quot;)">✦ Gemini gợi ý phương án</button>'
+  +'<button class="secondary" onclick="go(&quot;review&quot;)">Rà soát thu–chi</button>'
+  +'<button class="secondary" onclick="approve()">Theo dõi kế hoạch cân đối</button>'
+  +'</div><small>AI chỉ chọn trong phương án đã tính; mọi thay đổi cần bạn xác nhận.</small></div>';
+}
+const shockOrders=[
+ {id:'subscriptions_first',label:'Ưu tiên điều chỉnh đăng ký dịch vụ',priority:['subscriptions','fun','shopping']},
+ {id:'fun_first',label:'Ưu tiên điều chỉnh giải trí',priority:['fun','subscriptions','shopping']},
+ {id:'shopping_first',label:'Ưu tiên điều chỉnh mua sắm',priority:['shopping','fun','subscriptions']},
+ {id:'avoid_cuts',label:'Giữ khoản linh hoạt và chấp nhận giảm tiết kiệm tháng này',priority:[]}
+];
+async function askAdaptation(mode){
+ if(aiBusy||!s.consent)return;
+ const goal=mode==='goal',e=goal&&s.draft?evaluate(s.draft):null;
+ if(goal&&!e)return;
+ if(!goal&&!s.shockDraft)return;
+ const options=goal?goalAdaptOptions(e):shockOrders;
+ let result={choice:options[0].id,reason:'Đây là phương án tham khảo từ quy tắc. Số tiền được tính tại GoalWise, không phải kết quả dự đoán của AI.'},source='Quy tắc';
+ if(aiOnline){
+  setBusy(true);
+  try{
+   const payload=goal?
+    {mode:'goal',goal_months:e.g.months,income:e.x.income,required:e.required,available:e.after,remaining_goal:e.gap,options:options.map(({id,label})=>({id,label}))}
+    :{mode:'expense',category:'health',extra:s.shockDraft.extra,covered:s.shockDraft.covered,uncovered:s.shockDraft.remaining,month_surplus:s.shockDraft.after,options:options.map(({id,label})=>({id,label}))};
+   const received=await askAI('adapt',payload);
+   if(!options.some(x=>x.id===received.choice))throw Error('AI chọn phương án không hợp lệ');
+   result=received;source='Gemini';
+  }catch(err){result.reason='Gemini chưa trả lời: '+String(err.message||'không xác định')+'. Hiển thị phương án dự phòng.';}
+  finally{setBusy(false)}
+ }
+ const selected=options.find(x=>x.id===result.choice)||options[0];
+ if(goal){
+  s.adaptiveAdvice={mode:'goal',id:selected.id,label:selected.label,reason:String(result.reason||'').slice(0,350),source};
+ }else{
+  const preview=makeShockDraft(selected.priority,String(result.reason||'').slice(0,350));
+  if(preview)s.shockDraft=preview;
+  s.shockNote=source==='Gemini'?'Gemini đã lựa chọn cách ưu tiên. Kiểm tra số tiền rồi bấm Áp dụng nếu đồng ý.':'Ứng dụng đang dùng cách ưu tiên theo quy tắc vì Gemini chưa sẵn sàng.';
+ }
+ save();render();
+}
+
 function render(){if(!s.confirmed&&!s.approved)s.draft=null;let q=calculation(),h='';document.getElementById('nav').innerHTML=[['home','⌂','Tổng quan'],['plan','✦','Kế hoạch'],['monitor','◎','Mục tiêu'],['saving','₫','Tiết kiệm']].map(([k,i,l])=>'<button class="'+(page===k||(k==='saving'&&page==='bank')?'active':'')+'" onclick="go(\''+k+'\')"><b>'+i+'</b>'+l+'</button>').join('');
 if(page==='home'){if(!s.consent){h='<div class="hero"><small>QUẢN LÝ CHI TIÊU · TÍNH NĂNG ĐỀ XUẤT</small><h1>Chi tiêu thông minh hơn.<br>Đạt mục tiêu nhanh hơn.</h1><p>Biến lịch sử giao dịch thành kế hoạch tài chính cá nhân.</p><button onclick="go(\'consent\')">Lập kế hoạch cùng AI →</button></div><div class="card"><h2>Hiểu · Tối ưu · Theo dõi · Tiết kiệm</h2><p>Không cần nhập lại mọi giao dịch. GoalWise sử dụng dữ liệu đã phân loại (mô phỏng) để tính ngân sách theo mục tiêu.</p></div>'}else{const colors=['#a50064','#d82d8b','#ed9bc7','#9066aa','#e9b15f','#9db7bd','#aa588a','#e8c6da','#648b95','#d5cbd4'];let start=0;const slices=C.map(([k],i)=>{let end=start+(q.x.expenses?q.x.cats[k]/q.x.expenses*100:0);let v=colors[i]+' '+start+'% '+end+'%';start=end;return v});h=header('Bức tranh tài chính của bạn','Minh Anh · Dữ liệu mô phỏng')+'<div class="hero"><small>Thu nhập tháng</small><div class="progress">'+cash(q.x.income)+'</div><div class="grid">'+metric('Tổng chi',cash(q.x.expenses))+metric('Tiền dư sau dự phòng',cash(q.capacity))+'</div></div><div class="card"><h2>Phân bổ chi tiêu</h2><div class="row"><div class="donut" style="background:conic-gradient('+slices.join(',')+')"><div><small>Tổng chi</small><strong>'+cash(q.x.expenses)+'</strong></div></div><div class="legend">'+C.map(([k,l],i)=>'<div><span><i style="background:'+colors[i]+'"></i>'+l+'</span><b>'+cash(q.x.cats[k])+'</b></div>').join('')+'</div></div></div><div class="card"><h2>Giao dịch đã phân loại</h2>'+C.map(([k,l])=>'<details><summary>'+l+' · '+cash(q.x.cats[k])+'</summary>'+s.tx.filter(t=>t.m===2&&t.cat===k).map(t=>'<p>'+esc(t.merchant)+' · '+(t.kind==='refund'?'Hoàn tiền ':'')+cash(t.amount)+'</p>').join('')+'</details>').join('')+'<p class="note">Đã loại chuyển khoản nội bộ và trừ hoàn tiền. Bổ sung giao dịch ngoài MoMo nếu có.</p><div class="actions"><button onclick="go(\'goal\')">Tạo mục tiêu →</button><button class="secondary" onclick="go(\'demo\')">Bổ sung dữ liệu</button></div></div>'}}
 if(page==='consent'){h=header('Bạn kiểm soát dữ liệu','Chỉ dùng dữ liệu mô phỏng trên thiết bị này.')+'<div class="card"><h2>Cho phép lập kế hoạch</h2><p>GoalWise sử dụng lịch sử giao dịch, thu nhập, chi tiêu và số tiền dành cho mục tiêu. Vị trí chỉ là thông tin tùy chọn. Không kết nối tài khoản thật.</p><label><input id="allow" type="checkbox"> Tôi đồng ý sử dụng dữ liệu demo để lập kế hoạch.</label><div class="actions"><button onclick="if(document.getElementById(\'allow\').checked){s.consent=true;save();go(\'home\')}else alert(\'Vui lòng xác nhận trước khi tiếp tục.\')">Tiếp tục</button><button class="secondary" onclick="go(\'home\')">Từ chối</button></div></div>'}
@@ -245,9 +307,9 @@ function syncFloorConfirmation(){const cb=document.getElementById('confirmFloor'
 function reviseFloors(){s.draft=null;s.confirmed=false;save();render();} 
 function resetFloorConfirmation(){document.getElementById('confirmFloor').checked=false;s.confirmed=false;const values=readFloors();if(values)s.floors={...values};save();syncFloorConfirmation();}
 async function generate(){const values=readFloors();if(!document.getElementById('confirmFloor').checked||!values){syncFloorConfirmation();return;}s.floors=values;s.confirmed=true;await aiOptimize();render();window.scrollTo(0,0)}
-function editBudget(k,v){let x=stats(2).cats[k];s.draft[k]=Math.min(x,Math.max(floor(k,x),num(v)));save();render()}
+function editBudget(k,v){s.adaptiveAdvice=null;let x=stats(2).cats[k];s.draft[k]=Math.min(x,Math.max(floor(k,x),num(v)));save();render()}
 async function lock(k,v){if(!s.confirmed||!s.draft||!optional.includes(k))return;s.locks[k]=!!v;await aiOptimize();render()}
-async function regenerateBudget(){if(!s.confirmed||!s.draft)return;await aiOptimize();render()}
+async function regenerateBudget(){if(!s.confirmed||!s.draft)return;s.adaptiveAdvice=null;await aiOptimize();render()}
 function alternativeMonths(capacity){if(capacity<=0)return null;return goalMonthFor(capacity,Math.max(1,s.goal.months+1))}
 async function extendGoal(){if(!s.confirmed||!s.draft)return;const e=evaluate(s.draft),m=alternativeMonths(e.after);if(e.feasible||m===null)return;if(!confirm('Đổi thời hạn từ '+s.goal.months+' thành '+m+' tháng? Các khoản đã khóa và ngưỡng chi tối thiểu vẫn được giữ nguyên.'))return;s.goal={...s.goal,months:m};s.approved=null;s.monitor=false;s.alerts=[];s.actual={};await aiOptimize();render()}
 function approve(){if(aiBusy)return;if(!s.confirmed||!s.draft)return;let e=evaluate(s.draft);if(!s.consent)return;const recovery=!e.feasible;if(recovery&&!confirm('Áp dụng kế hoạch cân đối dòng tiền? Mục tiêu tiết kiệm chưa khả thi; chưa đề xuất gửi ngân hàng.'))return;for(const [k] of C)if(s.draft[k]<floor(k,e.x.cats[k])||s.draft[k]>e.x.cats[k])return;const version=(s.approved?.version||0)+1;s.approved={...s.goal,version,approvedAt:new Date().toISOString(),budget:{...s.draft},required:e.required,future:e.future,income:e.x.income,recovery};s.monthBudget=null;s.shockDraft=null;s.shockNote='';s.actual=Object.fromEntries(C.map(([k])=>[k,k==='shopping'?Math.min(550000,s.draft[k]):Math.floor(s.draft[k]*.35)]));s.alerts=[];s.monitor=false;save();go('monitor')}
