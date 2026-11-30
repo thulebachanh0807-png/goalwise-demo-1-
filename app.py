@@ -38,6 +38,7 @@ RETRIEVAL_IDS = {
     'budget': {'S01', 'S02', 'S03', 'S06', 'S10'},
     'alert': {'S06'},
     'bank': {'S10'},
+    'adapt': {'S06', 'S10'},
 }
 OPTIONAL = ('shopping', 'fun', 'subscriptions')
 CATEGORY_IDS = {'home', 'food', 'travel', 'bills', 'education', 'health', 'shopping', 'fun', 'subscriptions', 'other'}
@@ -67,6 +68,13 @@ TASK_RULES = {
         'ưu tiên kỳ hạn, khả năng rút và không mở thêm tài khoản khi người dùng yêu cầu. '
         'Không tạo tên ngân hàng/lãi suất/kỳ hạn mới. Không biến reference_only thành thông tin xác thực. '
         'Trả JSON: {"choice":"id lấy từ candidates","reason":"lý do so sánh ngắn"}.'
+    ),
+    'adapt': (
+        'Chọn một phương án thực tế trong payload.options đã tính sẵn để giúp người dùng khi mục tiêu quá gấp '
+        'hoặc có chi phí phát sinh. Không tự tính lại tiền, không tạo kỳ hạn hoặc giả định thu nhập mới. '
+        'Ưu tiên bảo vệ y tế, nhà ở, giáo dục, hóa đơn bắt buộc và nghĩa vụ nợ. '
+        'Có thể đề xuất lùi hạn hoặc chấp nhận chưa đạt mục tiêu thay vì cắt giảm không an toàn. '
+        'Chỉ chọn ID có trong options; trả JSON: {"choice":"id trong options","reason":"giải thích ngắn dễ hiểu"}.'
     ),
 }
 
@@ -253,6 +261,17 @@ def validate_result(task, payload, answer):
         if choice not in allowed:
             raise ValueError('AI không chọn trong danh sách ngân hàng hợp lệ')
         return {'choice': choice, 'reason': brief(answer.get('reason'))}
+    if task == 'adapt':
+        options = payload.get('options')
+        if not isinstance(options, list) or not 1 <= len(options) <= 6:
+            raise ValueError('Danh sách phương án cần từ 1 đến 6 lựa chọn')
+        ids = [str(x.get('id', '')) for x in options if isinstance(x, dict)]
+        if len(ids) != len(options) or any(not re.fullmatch(r'[a-z_]{2,35}', x) for x in ids) or len(set(ids)) != len(ids):
+            raise ValueError('Mã phương án không hợp lệ hoặc bị trùng')
+        choice = str(answer.get('choice', ''))
+        if choice not in ids:
+            raise ValueError('AI đề xuất phương án ngoài danh sách được kiểm tra')
+        return {'choice': choice, 'reason': brief(answer.get('reason'), 350)}
     raise ValueError('Task không được hỗ trợ')
 
 
