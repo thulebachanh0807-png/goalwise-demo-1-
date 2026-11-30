@@ -31,6 +31,8 @@
 | Chế độ dự phòng | Thuật toán quy tắc trong frontend | Chạy được khi không có AI hoặc phản hồi AI không hợp lệ |
 | Lưu trữ demo | `localStorage` của trình duyệt | Lưu trạng thái thử nghiệm trên thiết bị |
 
+**Công cụ AI dùng trong quá trình phát triển:** ChatGPT (OpenAI) hỗ trợ trao đổi ý tưởng, soạn thảo, rà soát mã nguồn và tài liệu; Google Gemini được thiết kế làm mô hình suy luận trong ứng dụng khi API hoạt động. Nhóm có tìm hiểu AWS Bedrock/Kiro nhưng các công cụ này **không phải runtime của bản V13 Gemini**; không nên kê khai như tích hợp đang vận hành.
+
 Mã nguồn **không yêu cầu React, npm, AWS Bedrock hay cơ sở dữ liệu tài khoản người dùng** để chạy bản hiện tại. Mã model có thể thay đổi tùy quyền và quota API; không khẳng định suy luận AI trực tuyến đã thành công chỉ vì biến API key tồn tại.
 
 ## 3. AI thực hiện phần nào?
