@@ -251,11 +251,74 @@ async function regenerateBudget(){if(!s.confirmed||!s.draft)return;await aiOptim
 function alternativeMonths(capacity){if(capacity<=0)return null;return goalMonthFor(capacity,Math.max(1,s.goal.months+1))}
 async function extendGoal(){if(!s.confirmed||!s.draft)return;const e=evaluate(s.draft),m=alternativeMonths(e.after);if(e.feasible||m===null)return;if(!confirm('Đổi thời hạn từ '+s.goal.months+' thành '+m+' tháng? Các khoản đã khóa và ngưỡng chi tối thiểu vẫn được giữ nguyên.'))return;s.goal={...s.goal,months:m};s.approved=null;s.monitor=false;s.alerts=[];s.actual={};await aiOptimize();render()}
 function approve(){if(aiBusy)return;if(!s.confirmed||!s.draft)return;let e=evaluate(s.draft);if(!s.consent)return;const recovery=!e.feasible;if(recovery&&!confirm('Áp dụng kế hoạch cân đối dòng tiền? Mục tiêu tiết kiệm chưa khả thi; chưa đề xuất gửi ngân hàng.'))return;for(const [k] of C)if(s.draft[k]<floor(k,e.x.cats[k])||s.draft[k]>e.x.cats[k])return;const version=(s.approved?.version||0)+1;s.approved={...s.goal,version,approvedAt:new Date().toISOString(),budget:{...s.draft},required:e.required,future:e.future,income:e.x.income,recovery};s.monthBudget=null;s.shockDraft=null;s.shockNote='';s.actual=Object.fromEntries(C.map(([k])=>[k,k==='shopping'?Math.min(550000,s.draft[k]):Math.floor(s.draft[k]*.35)]));s.alerts=[];s.monitor=false;save();go('monitor')}
-function rebalance(){if(!s.approved||!s.monitor)return;let a=s.approved,b={...a.budget};let need=0;for(const [k] of C){let excess=Math.max(0,(s.actual[k]||0)-b[k]);b[k]+=excess;need+=excess}if(!need){alert('Chưa có khoản vượt cần điều chuyển.');return}let original=need;for(const k of ['subscriptions','fun','shopping']){if(s.locks[k])continue;let room=Math.max(0,b[k]-Math.max(s.actual[k]||0,floor(k,stats(2).cats[k])));let cut=Math.min(room,need);b[k]-=cut;need-=cut}if(need){alert('Không đủ ngân sách linh hoạt để bù '+cash(need)+'. Hãy xem lại thời hạn hoặc mục tiêu.');return}let changes=C.filter(([k])=>b[k]!==a.budget[k]).map(([k,l])=>l+': '+cash(a.budget[k])+' → '+cash(b[k])).join('\\n');if(confirm('Xác nhận điều chuyển '+cash(original)+'?\\n'+changes)){s.approved={...a,budget:b,version:a.version+1,approvedAt:new Date().toISOString()};save();render()}}
-function forecastSavings(){let a=s.approved;return a.income-a.debt-a.reserve-sum(C.map(([k])=>Math.max(a.budget[k],s.actual[k]||0)))}
+function currentMonthBudget(){return s.monthBudget||s.approved?.budget||{}}
+function makeShockDraft(priority=['subscriptions','fun','shopping'],reason=''){
+ const approved=s.approved;if(!approved)return null;
+ const base=currentMonthBudget(),budget={...base};
+ let extra=0;
+ for(const [k] of C){
+  const actual=Math.max(0,Number(s.actual[k])||0),planned=Math.max(0,Number(budget[k])||0);
+  if(actual>planned){extra+=actual-planned;budget[k]=actual}
+ }
+ if(extra<=0)return null;
+ let need=extra;
+ for(const k of priority){
+  if(!optional.includes(k)||s.locks[k])continue;
+  const minimum=Math.max(Number(s.actual[k])||0,floor(k,stats(2).cats[k]));
+  const room=Math.max(0,(Number(budget[k])||0)-minimum);
+  const cut=Math.min(need,room);
+  if(cut>0){budget[k]-=cut;need-=cut}
+ }
+ const after=approved.income-approved.debt-approved.reserve-sum(Object.values(budget));
+ return {budget,extra,covered:extra-need,remaining:need,after,priority,reason,generatedAt:Date.now()};
+}
+function rebalance(){
+ if(!s.approved)return;
+ s.shockDraft=makeShockDraft();
+ if(!s.shockDraft){s.shockNote='Chưa có khoản chi vượt ngân sách hiện tại. Nếu muốn thay đổi mục tiêu, vào Kế hoạch hoặc Sửa mục tiêu.';}
+ save();render();
+}
+function approveShock(){
+ if(!s.approved||!s.shockDraft)return;
+ // Recalculate from latest transaction data; never blindly apply a stale preview.
+ const refreshed=makeShockDraft(s.shockDraft.priority,s.shockDraft.reason);
+ if(!refreshed){s.shockDraft=null;save();render();return}
+ s.monthBudget={...refreshed.budget};s.shockDraft=null;
+ s.shockNote='Đã áp dụng ngân sách riêng cho THÁNG HIỆN TẠI. Mức chi nền của các tháng sau giữ nguyên. '
+   +(refreshed.remaining>0?'Còn '+cash(refreshed.remaining)+' không thể bù từ khoản linh hoạt; cần xem lại dòng tiền hoặc thời hạn.':'Khoản phát sinh đã được cân đối từ chi tiêu linh hoạt.');
+ save();render();
+}
+function dismissShock(){s.shockDraft=null;s.shockNote='Chưa thay đổi ngân sách; khoản chi thực tế vẫn được ghi nhận.';save();render()}
+function forecastSavings(){
+ if(!s.approved)return 0;
+ const a=s.approved,b=currentMonthBudget();
+ return a.income-a.debt-a.reserve-sum(C.map(([k])=>Math.max(Number(b[k])||0,Number(s.actual[k])||0)));
+}
+function shockCardHtml(){
+ const p=s.shockDraft;if(!p)return '';
+ const base=currentMonthBudget();
+ const differences=C.filter(([k])=>Math.abs((Number(p.budget[k])||0)-(Number(base[k])||0))>0)
+  .map(([k,name])=>'<div class="row" style="margin:7px 0"><span>'+esc(name)+'</span><b>'+cash(base[k])+' → '+cash(p.budget[k])+'</b></div>').join('');
+ const hint=p.remaining>0
+  ?'<div class="warn">Còn '+cash(p.remaining)+' không thể bù từ ngân sách linh hoạt. '+(p.after<=0?'Dòng tiền tháng này chưa dương; đừng cố cắt y tế hoặc tiền nhà.':'Tiết kiệm tháng này giảm; cân nhắc kéo dài thời gian đạt mục tiêu.')+'</div>'
+  :'<div class="good">Các khoản linh hoạt hiện còn đủ dư địa để bù khoản phát sinh.</div>';
+ return '<div class="card" id="shockPlan"><h2>Điều chỉnh khi có chi phí đột xuất</h2>'
+  +'<p class="note">Bản xem trước cho <strong>tháng hiện tại</strong>. Tiền y tế và khoản thiết yếu không bị tự cắt. Chỉ áp dụng khi bạn xác nhận.</p>'
+  +metric('Chi phí vượt dự toán',cash(p.extra),'red')
+  +metric('Đã phân bổ lại',cash(p.covered),'green')
+  +differences+hint
+  +(p.reason?'<p class="note">'+esc(p.reason)+'</p>':'')
+  +'<div class="actions"><button onclick="approveShock()">Áp dụng cho tháng này</button>'
+  +'<button class="secondary" onclick="askAdaptation(\\'shock\\')">✦ Gemini đề xuất cách cân đối</button>'
+  +'<button class="secondary" onclick="dismissShock()">Giữ ngân sách cũ</button></div></div>';
+}
 function addActual(){recordSpend(val('simcat'),num(val('simamount')))}
 function quickSpend(amount){recordSpend('shopping',amount)}
-function recordSpend(k,amount){if(!s.approved||!s.monitor||!amount||!C.some(c=>c[0]===k))return;let b=s.approved.budget[k],old=s.actual[k]||0,now=old+amount;s.actual[k]=now;let level=v=>v>b?3:b>0&&v/b*100>=s.threshold?2:b>0&&v/b*100>=75?1:0;let newLevel=level(now),notice=null;if(newLevel>level(old)){let short=Math.max(0,s.approved.required-forecastSavings()),label=C.find(c=>c[0]===k)[1];notice={title:label+(newLevel===3?' vượt ngân sách':newLevel===2?' sắp vượt ngân sách':' đã dùng phần lớn ngân sách'),text:'Giao dịch mới: '+cash(amount)+'. Đã chi '+cash(now)+' / '+cash(b)+'. '+(newLevel===3?'Vượt '+cash(now-b)+'. ':'Còn '+cash(Math.max(0,b-now))+'. ')+(s.approved.recovery?'Đang theo dõi cân đối dòng tiền; chưa kích hoạt mục tiêu tiết kiệm.':short?'Nếu giữ các ngân sách còn lại, dự kiến thiếu '+cash(short)+' cho mục tiêu.':'Tổng dự báo vẫn đủ mục tiêu.'),level:newLevel,read:false,time:new Date().toISOString()};s.alerts.unshift(notice)}save();render();if(notice)showNotice(notice);else showReceipt(amount,k);assessSpend(k,amount,notice)}
+function quickMedical(amount){recordSpend('health',amount)}
+function recordSpend(k,amount){if(!s.approved||!s.monitor||!amount||!C.some(c=>c[0]===k))return;let b=currentMonthBudget()[k]||0,old=s.actual[k]||0,now=old+amount;s.actual[k]=now;let level=v=>v>b?3:b>0&&v/b*100>=s.threshold?2:b>0&&v/b*100>=75?1:0;let newLevel=level(now),notice=null;if(newLevel>level(old)){let short=Math.max(0,s.approved.required-forecastSavings()),label=C.find(c=>c[0]===k)[1];notice={title:label+(newLevel===3?' vượt ngân sách':newLevel===2?' sắp vượt ngân sách':' đã dùng phần lớn ngân sách'),text:'Giao dịch mới: '+cash(amount)+'. Đã chi '+cash(now)+' / '+cash(b)+'. '+(newLevel===3?'Vượt '+cash(now-b)+'. ':'Còn '+cash(Math.max(0,b-now))+'. ')+(s.approved.recovery?'Đang theo dõi cân đối dòng tiền; chưa kích hoạt mục tiêu tiết kiệm.':short?'Nếu giữ các ngân sách còn lại, dự kiến thiếu '+cash(short)+' cho mục tiêu.':'Tổng dự báo vẫn đủ mục tiêu.'),level:newLevel,read:false,time:new Date().toISOString()};s.alerts.unshift(notice)}
+// Preview rebalance whenever an expense breaches its category limit.
+if(now>b){s.shockDraft=makeShockDraft();s.shockNote='Có khoản chi mới vượt dự toán. Xem gợi ý cân đối và chỉ áp dụng nếu đồng ý.';}
+save();render();if(notice)showNotice(notice);else showReceipt(amount,k);assessSpend(k,amount,notice)}
 function updateBell(){let el=document.getElementById('gwCount');if(!el)return;let count=s.alerts.filter(a=>!a.read).length;el.hidden=!count;el.textContent=count}
 function closeNotice(){document.getElementById('gwNotice').hidden=true}
 function openNoticeCenter(){closeNotice();go('monitor');s.alerts.forEach(a=>a.read=true);save();updateBell();let el=document.getElementById('gwHistory');if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
