@@ -1,4 +1,93 @@
-# GoalWise V13 — Gemini Free Tier Edition (yofi)
+# GoalWise AI V13 — Tài liệu mã nguồn và hướng dẫn triển khai
+**Cuộc thi:** Imagine the Future Workspace (Human Centered. AI Powered)  
+**Nhóm:** yofi  
+**Chủ đề:** Trợ lý AI — quản lý ngân sách và tiết kiệm theo mục tiêu  
+**Mã nguồn:** toàn bộ tệp trong thư mục này, bao gồm frontend, backend, data và mã lịch sử.
+
+## 1. Cách chạy sản phẩm
+**Không cần AI / xem nhanh:** Giải nén ZIP rồi mở `index.html` trên Chrome/Edge. Giao diện, các phép tính tài chính và quy tắc offline hoạt động ngay.
+
+**Chạy bản có kết nối Gemini (cần API key hợp lệ):**
+1. Cài Python 3.10 trở lên.
+2. Trong thư mục gốc, chạy:
+   ```bash
+   python -m pip install -r requirements.txt
+   python app.py
+   ```
+3. Mở **http://127.0.0.1:8768**.
+4. Để bật AI, trước khi khởi chạy server, thiết lập biến môi trường `GEMINI_API_KEY`. Có thể thiết lập `GEMINI_MODEL` phù hợp với model được tài khoản Google cho phép. **Không nhập key vào tệp mã nguồn, ZIP hoặc client JavaScript.**
+5. Mở `/api/health` và `/api/ai-check` để kiểm tra cấu hình/quyền model; sau đó thử “AI gợi ý mức chi” và “Tạo đề xuất” trong giao diện.
+
+**Lối tắt:** Windows chạy `START_WINDOWS.bat`; macOS/Linux chạy `bash START_MAC_LINUX.sh`. Render: build `pip install -r requirements.txt`, start `python app.py`, cấu hình API key tại mục Environment.
+
+## 2. Công nghệ, thư viện nguồn mở và công cụ AI
+| Thành phần | Công nghệ / công cụ | Mục đích |
+|---|---|---|
+| Frontend | HTML5, CSS3, Vanilla JavaScript | Màn hình, biểu đồ CSS, nhập mục tiêu, ngân sách, theo dõi, mô phỏng và in PDF |
+| Backend | Python 3.10+, `http.server.ThreadingHTTPServer` | Cung cấp giao diện, xử lý yêu cầu AI và xác thực đề xuất |
+| Thư viện nguồn mở | `requests>=2.31,<3` (xem `requirements.txt`) | Gọi HTTP tới Google Gemini REST API |
+| Thư viện chuẩn | `json`, `os`, `pathlib`, `collections`, `datetime`, `threading`, `re`, `urllib.parse`, v.v. | Xử lý dữ liệu, cấu hình và yêu cầu HTTP |
+| Công cụ AI | Google Gemini REST API (khi được cấu hình) | Gợi ý mức chi, phân bổ ngân sách, giải thích rủi ro và lựa chọn phương án đã tính sẵn |
+| Chế độ dự phòng | Thuật toán quy tắc trong frontend | Chạy được khi không có AI hoặc phản hồi AI không hợp lệ |
+| Lưu trữ demo | `localStorage` của trình duyệt | Lưu trạng thái thử nghiệm trên thiết bị |
+
+**Công cụ AI dùng trong quá trình phát triển:** ChatGPT (OpenAI) hỗ trợ trao đổi ý tưởng, soạn thảo, rà soát mã nguồn và tài liệu; Google Gemini được thiết kế làm mô hình suy luận trong ứng dụng khi API hoạt động. Nhóm có tìm hiểu AWS Bedrock/Kiro nhưng các công cụ này **không phải runtime của bản V13 Gemini**; không nên kê khai như tích hợp đang vận hành.
+
+Mã nguồn **không yêu cầu React, npm, AWS Bedrock hay cơ sở dữ liệu tài khoản người dùng** để chạy bản hiện tại. Mã model có thể thay đổi tùy quyền và quota API; không khẳng định suy luận AI trực tuyến đã thành công chỉ vì biến API key tồn tại.
+
+## 3. AI thực hiện phần nào?
+- **`floors`:** Gemini gợi ý ngưỡng tối thiểu ở các nhóm chi tiêu linh hoạt; người dùng xác nhận.
+- **`budget`:** Gemini đề xuất cách phân bổ các khoản linh hoạt; bộ xác thực từ chối đề xuất vi phạm mức tối thiểu hoặc thay đổi khoản đã khóa/bảo vệ.
+- **`alert`:** Gemini có thể bổ sung giải thích cho rủi ro phát sinh sau giao dịch mô phỏng.
+- **`bank` và `adapt`:** Backend có tác vụ để mô hình chọn/giải thích phương án từ các lựa chọn đã được tính toán hoặc giới hạn trước; không tự bịa dữ liệu tiền, kỳ hạn hay lãi suất.
+- **Phần không phải AI:** tính số tiền cần góp/tháng, dòng tiền, tìm thời hạn thay thế, ngưỡng cảnh báo cơ bản, lộ trình tích lũy và xuất PDF đều dựa trên công thức/quy tắc.
+
+## 4. Tài sản có sẵn và dữ liệu sử dụng
+| Tài sản | Tệp hoặc vị trí | Ghi chú |
+|---|---|---|
+| Giao diện, phong cách, biểu đồ, logo chữ | `index.html` | HTML/CSS tự triển khai, không tích hợp ảnh stock hoặc UI library từ CDN |
+| Hồ sơ Minh Anh và giao dịch 3 tháng | Hàm tạo dữ liệu trong `index.html` | Dữ liệu **giả lập**, không phải tài khoản MoMo thật |
+| Dữ liệu tham chiếu kinh tế/tài chính | `evidence.json`, `data/evidence.json` | Các thông tin và URL nguồn tham khảo có ghi ngày, không phải dữ liệu realtime |
+| Dữ liệu so sánh lãi suất | `data/rates.json`, nội dung Bank Matcher trong `index.html` | Mẫu/snapshot tại thời điểm thu thập; cần đối chiếu nguồn ngân hàng trước khi giao dịch |
+| Bộ mã nguồn lịch sử | `legacy/` | Phục vụ đối chiếu phiên bản, **không** dùng làm phiên bản chạy chính |
+| Công cụ khởi động/kiểm tra | `START_WINDOWS.bat`, `START_MAC_LINUX.sh`, `build.py` | Chạy ứng dụng và kiểm tra tính nguyên vẹn của V13 |
+
+Nguồn đọc trong bản demo gồm Tổng cục Thống kê Việt Nam (CPI, SCOLI, khảo sát mức sống), CFPB, SEC, NIST và các trang sản phẩm/nguyên tắc tiền gửi của ngân hàng. Các URL gốc được ghi trong dữ liệu tham khảo và trong mục **“Cơ sở đề xuất và giới hạn dữ liệu”** trên giao diện. Chúng không thay thế báo giá trực tiếp.
+
+## 5. Danh sách mã nguồn trong ZIP
+```text
+README.md                 README duy nhất: cách chạy, công nghệ, mã nguồn, thư viện, AI và tài sản
+index.html                Frontend V13, nhúng Bank Matcher V8
+app.py                    Backend Python / Gemini API
+requirements.txt          Thư viện Python
+build.py                  Kiểm tra tính nguyên vẹn V13
+START_WINDOWS.bat         Chạy trên Windows
+START_MAC_LINUX.sh        Chạy trên macOS/Linux
+HUONG_DAN_NHANH.txt       Ghi chú cách sử dụng
+evidence.json             Nguồn tham khảo
+data/evidence.json        Bộ dữ liệu tham khảo
+data/rates.json           Bảng lãi suất minh họa
+legacy/                   Mã phiên bản cũ
+.gitignore                Loại bỏ tệp chứa key và tệp build cục bộ
+```
+
+## 6. Phạm vi và giới hạn
+- Đây là nguyên mẫu độc lập của **yofi**, không phải tính năng MoMo chính thức; **không** kết nối tài khoản MoMo, không đọc giao dịch thật, không chuyển tiền và không mở sổ tiết kiệm.
+- Không nhập OTP, mật khẩu hay thông tin nhận dạng/tài chính cá nhân thật. Dùng dữ liệu mẫu khi quay video và trình diễn.
+- Chế độ Gemini phụ thuộc cấu hình server, quyền model, quota và kết nối; chế độ offline là dự phòng bằng quy tắc.
+- Đề xuất tài chính và lãi suất chỉ mang tính minh họa. Quyết định thực tế cần kiểm tra điều kiện ngân hàng và người dùng tự phê duyệt.
+- Không đính kèm API key, tệp `.env` hay bí mật triển khai trong ZIP.
+
+**Kiểm tra nhanh:** đồng ý dữ liệu → xem tổng quan → tạo mục tiêu → xác nhận mức chi tối thiểu → tạo đề xuất → phê duyệt → bật giám sát giao dịch mô phỏng → mở tiết kiệm/so sánh → thử mục tiêu không khả thi → xuất báo cáo thu–chi PDF.
+
+
+---
+
+# Technical appendix (English)
+
+The following notes preserve the original V13 developer instructions, backend endpoint details, deployment cautions, and test scenarios for technical review.
+
+## GoalWise V13 — Gemini Free Tier Edition
 
 This release is based on the supplied **GoalWise_V13_AWS(1).zip**. Its human-centered budget logic and V8 Bank Matcher are retained. The **AWS Bedrock** integration has been replaced with a **Google Gemini REST API** backend so the team can test a Free Tier key without configuring AWS.
 
@@ -73,86 +162,3 @@ GoalWise V13 now treats an **unrealistic deadline** as an opportunity to adjust 
 **How to test:** Run Render with `python app.py`, open Plan and choose a target that exceeds savings capacity; then test the adjusted deadline and recovery navigation. After approving a sample plan, enable Monitor → choose Y tế +500.000 ₫ → inspect preview → tap Gemini explanation (optional) → confirm or decline. Use a second larger medical expense to verify that uncovered costs are explained instead of causing a crash.
 
 **Limitations:** In-app financial information is illustrative. The scenario uses synthetic transactions, not live MoMo transaction feeds, and the price-context database cannot verify category-level expenses by location. A Free Tier model or API key may lack access/quota; successful provider inference on the user’s Render account still must be tested.
-
-
----
-
-## PHU LUC NOP BAI BTC — Imagine the Future Workspace (01/12/2026)
-
-**Ten nhom:** yofi  
-**San pham:** GoalWise AI V13  
-**Chu de:** Tro ly AI — quan ly ngan sach va tiet kiem theo muc tieu  
-**Source version:** submission branch `submission-btc-2026-12-01`; bao gom front-end, back-end, du lieu minh hoa, file chay va tai lieu.
-
-### A. Cong nghe / kien truc
-
-| Thanh phan | Cong nghe | Vai tro |
-|---|---|---|
-| Front-end | HTML5, CSS3, vanilla JavaScript (file `index.html`) | Giao dien, tinh toan ngan sach va dong tien, canh bao, bieu do, theo doi muc tieu, xuat PDF qua Print |
-| Back-end | Python 3.10+, `http.server.ThreadingHTTPServer` (file `app.py`) | Phuc vu giao dien, proxy Gemini API an toan phia server va kiem tra ket qua AI |
-| AI | Google Gemini Generative Language REST API, `GEMINI_API_KEY` | Goi y nguong chi tieu (`floors`), ngan sach (`budget`), giai thich rui ro (`alert`), chon phuong an trong danh sach cho phep (`bank`, `adapt`) neu API duoc cau hinh va mo hinh co quyen truy cap |
-| Rule-based backup | JavaScript + quy tac kiem chung | Van chay khi chua co AI, AI loi hoac tra ve de xuat khong hop le |
-| Du lieu | JSON / du lieu gia lap | Bo giao dich mau, bang lai suat minh hoa va chung cu/nguon tham khao |
-| Luu tru | Browser `localStorage` | Luu trang thai demo tren trinh duyet; khong phai CSDL tai khoan that |
-
-**Thu vien ma nguon mo / phu thuoc:** `requests>=2.31,<3` (Python, theo `requirements.txt`). Ngoai ra su dung Python standard library (`json`, `os`, `http.server`, `pathlib`, `threading`, `urllib.parse`, `collections`, `datetime`, `time`, `re`) va trinh duyet web standard APIs. Front-end khong can npm, React, Vite hay bo giao dien JavaScript ben ngoai.
-
-**Cong cu AI va cach su dung:** Gemini API dung de tao de xuat/ngon ngu giai thich; so tien va gioi han luon do cong thuc va bo xac thuc kiem tra. Trong qua trinh phat trien co su dung tro ly AI de ho tro thiet ke/giai thich/soan code; khong duoc suy ra rang moi thao tac tren giao dien deu la suy luan tu mo hinh. Ban hien tai khong su dung AWS Bedrock Runtime; thiet ke AWS truoc day chi duoc luu trong tai lieu/legacy neu co.
-
-### B. Tai san co san, du lieu va nguon
-
-| Tai san | Noi luu | Tinh chat/nguon |
-|---|---|---|
-| Giao dien, logo chu va do hoa | `index.html` | HTML/CSS tu tao, khong tai bo anh/thu vien UI ngoai |
-| Bo giao dich 3 thang / nhan vat Minh Anh | Du lieu khoi tao trong `index.html` | Synthetic, khong phai giao dich MoMo thuc |
-| Dataset nghien cuu | `evidence.json`, `data/evidence.json` | Nguon lich su/boi canh; doi chieu cac URL ghi trong file |
-| Bang lai suat ngan hang | `data/rates.json` va so lieu minh hoa nhung trong giao dien | Snapshot co ngay, KHONG la du lieu lai suat truc tiep; phai xac minh tai ngan hang truoc khi su dung |
-| Bank Matcher V8 | Nhung trong `index.html` | Ma giao dien/logic trong cung repository, ho tro so sanh phuong an; khong thuc hien gui tien |
-| Ma phien ban truoc | `legacy/` | Luu de tham chieu va truy vet tien trinh phat trien, khong phai entrypoint V13 |
-
-Cac lien ket nghien cuu goc (NSO, CFPB, SEC, NIST, quy dinh rut truoc han, ngan hang) duoc ghi tai `evidence.json`, `data/evidence.json`, `data/rates.json` va phan 'Co so de xuat va gioi han du lieu' trong giao dien. Cac tai lieu nay duoc dan nguon, khong tai ban phan noi dung co ban quyen vao repository.
-
-### C. Cach chay tu file ZIP
-
-1. Giai nen toan bo ZIP, giu nguyen cau truc thu muc; khong chi tai rieng `index.html` de thu AI.
-2. **Xem offline:** mo `index.html` bang Chrome/Edge. Co giao dien va tinh toan quy tac; **khong co Gemini live**.
-3. **Chay server/AI:** cai Python 3.10+, mo Terminal/PowerShell tai thu muc goc va chay:
-
-   ```bash
-   python -m pip install -r requirements.txt
-   python app.py
-   ```
-
-4. Truy cap `http://127.0.0.1:8768`. Neu can Gemini, dat `GEMINI_API_KEY` thanh bien moi truong bi mat **truoc khi chay**; tuy chon `GEMINI_MODEL` theo model ma tai khoan Google cua ban duoc phep goi. Khong chuyen API key vao front-end hay file ZIP.
-5. Kiem tra `/api/health` va `/api/ai-check`; nhan `ready:true` o health chi co nghia key duoc khai bao, khong bao dam AI sinh phan hoi thanh cong. Thu tuong tac `AI goi y muc chi` va `Tao de xuat` de xac nhan.
-6. **Windows**: co the chay `START_WINDOWS.bat`. **macOS/Linux**: chay `bash START_MAC_LINUX.sh` (sau khi export bien moi truong neu dung AI).
-7. **Render:** build `pip install -r requirements.txt`, start `python app.py`; khai bao key qua Environment, khong commit key len GitHub.
-
-**Bien moi truong:** `GEMINI_API_KEY` (tuy chon, can cho AI truc tuyen), `GEMINI_MODEL` (tuy chon, phu thuoc quyen model), `GOALWISE_AI_MAX_CALLS_PER_HOUR` (gioi han so request), `PORT` hoac `GOALWISE_PORT` (mac dinh local 8768). 
-
-### D. Danh sach file trong ZIP
-
-```text
-README.md                       Tai lieu chinh, cong nghe, phu thuoc, tai san, AI, cach chay
-index.html                      Giao dien V13 va Bank Matcher V8 nhung
-app.py                          Python server + API AI co kiem tra
-requirements.txt                Python dependency
-build.py                        Kiem tra bundle V13
-START_WINDOWS.bat               Launcher Windows
-START_MAC_LINUX.sh              Launcher macOS/Linux
-HUONG_DAN_NHANH.txt             File ghi chu phien ban cu (README nay moi la ban nop BTC)
-evidence.json                   Nguon tham khao cua V13
-data/evidence.json              Du lieu tham chieu
- data/rates.json                Du lieu lai suat minh hoa
-legacy/                         Source phien ban cu de tham chieu
-.gitignore                      Loai file moi truong/key/pyc
-```
-
-### E. Gioi han demo, bao mat va kha nang tai lap
-
-- Day la san pham mau doc lap cua nhom yofi, khong phai tinh nang chinh thuc cua MoMo; chua ket noi tai khoan MoMo, API ngan hang hay thuc hien giao dich/gửi tiền.
-- Khong nhap mat khau, OTP, so tai khoan hay du lieu tai chinh ca nhan that; thu nghiem voi du lieu gia lap.
-- AI online phu thuoc API key, quyen model, quota va ket noi Google; khong bao dam trong moi moi truong. Che do offline van chay bang quy tac.
-- Giao dich giam sat va canh bao la mo phong. De xuat tai chinh khong duoc xem la tu van dau tu hoac bao dam ket qua.
-- Lai suat va benchmark chi mang tinh tham khao theo thoi diem thu thap, khong phai thong tin live.
-- Khong dua `.env`, secret hay API token vao ZIP. `README.md` va `requirements.txt` la dau moi tai lap/kiem tra san pham.
