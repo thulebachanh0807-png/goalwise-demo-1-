@@ -309,7 +309,7 @@ function shockCardHtml(){
   +differences+hint
   +(p.reason?'<p class="note">'+esc(p.reason)+'</p>':'')
   +'<div class="actions"><button onclick="approveShock()">Áp dụng cho tháng này</button>'
-  +'<button class="secondary" onclick="askAdaptation(\\'shock\\')">✦ Gemini đề xuất cách cân đối</button>'
+  +'<button class="secondary" onclick="askAdaptation(&quot;shock&quot;)">✦ Gemini đề xuất cách cân đối</button>'
   +'<button class="secondary" onclick="dismissShock()">Giữ ngân sách cũ</button></div></div>';
 }
 function addActual(){recordSpend(val('simcat'),num(val('simamount')))}
