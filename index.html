@@ -432,7 +432,7 @@ function quickMedical(amount){recordSpend('health',amount)}
 function recordSpend(k,amount){if(!s.approved||!s.monitor||!amount||!C.some(c=>c[0]===k))return;let b=currentMonthBudget()[k]||0,old=s.actual[k]||0,now=old+amount;s.actual[k]=now;let level=v=>v>b?3:b>0&&v/b*100>=s.threshold?2:b>0&&v/b*100>=75?1:0;let newLevel=level(now),notice=null;if(newLevel>level(old)){let short=Math.max(0,s.approved.required-forecastSavings()),label=C.find(c=>c[0]===k)[1];notice={title:label+(newLevel===3?' vượt ngân sách':newLevel===2?' sắp vượt ngân sách':' đã dùng phần lớn ngân sách'),text:'Giao dịch mới: '+cash(amount)+'. Đã chi '+cash(now)+' / '+cash(b)+'. '+(newLevel===3?'Vượt '+cash(now-b)+'. ':'Còn '+cash(Math.max(0,b-now))+'. ')+(s.approved.recovery?'Đang theo dõi cân đối dòng tiền; chưa kích hoạt mục tiêu tiết kiệm.':short?'Nếu giữ các ngân sách còn lại, dự kiến thiếu '+cash(short)+' cho mục tiêu.':'Tổng dự báo vẫn đủ mục tiêu.'),level:newLevel,read:false,time:new Date().toISOString()};s.alerts.unshift(notice)}
 // Preview rebalance whenever an expense breaches its category limit.
 if(now>b){s.shockDraft=makeShockDraft();s.shockNote='Có khoản chi mới vượt dự toán. Xem gợi ý cân đối và chỉ áp dụng nếu đồng ý.';}
-const goalRisk=deadlineForecast();
+s.goalRecoveryAdvice=null;const goalRisk=deadlineForecast();
  if(goalRisk&&goalRisk.missing>0&&!s.alerts.some(a=>a.goalDeadlineRisk)){
   const risk={title:'Mục tiêu có nguy cơ trễ hạn',text:'Dự kiến cuối '+goalRisk.months+' tháng còn thiếu '+cash(goalRisk.missing)+'. Xem cách bù ngân sách hoặc giãn thời hạn.',level:3,read:false,time:new Date().toISOString(),goalDeadlineRisk:true};
   s.alerts.unshift(risk);if(!notice)notice=risk;
@@ -470,6 +470,31 @@ function runFutureScenario(){
  s.futureExpenseScenario={cost:amount,months};
  save();render();
 }
+
+async function suggestGoalRecovery(){
+ const d=deadlineForecast();if(!d||!d.missing)return;
+ const choices=[];
+ if(d.canAdjust)choices.push({id:'adjust_future',label:'Bù khoản thiếu bằng các danh mục linh hoạt trong '+d.remainingMonths+' tháng còn lại'});
+ if(d.extendedMonths!==null)choices.push({id:'extend',label:'Giãn thời hạn đến '+d.extendedMonths+' tháng'});
+ choices.push({id:'review',label:'Rà soát lại thu nhập và các khoản chi thiết yếu'});
+ let selected=choices[0],reason='Phương án được lựa chọn theo quy tắc đã kiểm tra; cần người dùng phê duyệt.',source='Quy tắc';
+ if(aiOnline){
+  setBusy(true);
+  try{
+   const response=await askAI('adapt',{mode:'goal_after_unexpected_expense',goal_months:d.months,
+    expected_at_deadline:d.projected,goal_total:s.approved.future,missing_at_deadline:d.missing,
+    current_month_surplus:d.current,future_month_surplus:d.futureMonthly,
+    options:choices.map(c=>({id:c.id,label:c.label}))});
+   const valid=choices.find(x=>x.id===response.choice);
+   if(!valid)throw Error('Phương án ngoài danh sách được phép');
+   selected=valid;reason=String(response.reason||reason).slice(0,350);source='Gemini';
+  }catch{reason='Gemini chưa có phản hồi hợp lệ; đây là gợi ý dự phòng theo quy tắc.'}
+  finally{setBusy(false)}
+ }
+ s.goalRecoveryAdvice={id:selected.id,label:selected.label,reason,source};
+ save();render();
+}
+
 function deadlineForecast(){
  const a=s.approved;if(!a||a.recovery)return null;
  const months=Math.max(1,Math.min(120,Math.floor(Number(a.months)||1)));
@@ -497,11 +522,12 @@ function deadlineCardHtml(){
  const buttons=(d.canAdjust?'<button onclick="applyFuturePlan()">Bù '+cash(d.perMonth)+'/tháng cho '+d.remainingMonths+' tháng tiếp theo</button>':'')
   +(d.extendedMonths!==null?'<button class="secondary" onclick="extendAfterExpense()">Giãn thời hạn đến '+d.extendedMonths+' tháng</button>':'')
   +'<button class="secondary" onclick="go(&quot;review&quot;)">Rà soát thu chi</button>';
+ const advice=s.goalRecoveryAdvice?'<div class="good"><strong>'+(s.goalRecoveryAdvice.source==='Gemini'?'Gemini gợi ý: ':'Gợi ý theo quy tắc: ')+esc(s.goalRecoveryAdvice.label)+'</strong><p>'+esc(s.goalRecoveryAdvice.reason)+'</p></div>':'';
  const changes=d.canAdjust?'<details><summary>Xem các khoản linh hoạt có thể giảm</summary>'+d.changes.map(x=>'<p>'+esc(x.label)+': '+cash(x.before)+' → '+cash(x.after)+'/tháng</p>').join('')+'</details>':'';
  return '<div class="card" id="deadlineReplan"><h2>⚠ Mục tiêu có nguy cơ trễ hạn</h2>'
  +'<div class="warn">Nếu giữ mức chi hiện tại, đến tháng '+d.months+' chỉ dự kiến có <b>'+cash(d.projected)+'</b> so với mục tiêu <b>'+cash(s.approved.future)+'</b>. Còn thiếu <b>'+cash(d.missing)+'</b>.</div>'
  +'<p class="note">GoalWise không tự cắt khoản thiết yếu hoặc danh mục bị khóa. Mỗi thay đổi phải được người dùng xác nhận.</p>'
- +changes+'<div class="actions">'+buttons+'</div>'
+ +advice+changes+'<div class="actions"><button class="secondary" onclick="suggestGoalRecovery()">✦ Gemini gợi ý phương án</button>'+buttons+'</div>'
  +'<small>Giả định tháng hiện tại theo giao dịch đã ghi nhận, những tháng sau giữ ngân sách đã duyệt. Đây là dự báo, không phải lời hứa chắc chắn.</small></div>';
 }
 function applyFuturePlan(){
@@ -512,6 +538,7 @@ function applyFuturePlan(){
  s.approved.budget={...d.budget};
  s.approved.version=(s.approved.version||1)+1;
  s.approved.updatedAt=new Date().toISOString();
+ s.goalRecoveryAdvice=null;
  s.shockNote='Đã xác nhận ngân sách cho các tháng tiếp theo. Giao dịch hiện tại vẫn được tính đủ; sẽ đánh giá lại nếu có khoản phát sinh mới.';s.alerts.forEach(x=>{if(x.goalDeadlineRisk)x.read=true});
  save();render();
 }
@@ -522,6 +549,7 @@ function extendAfterExpense(){
  s.approved.required=Math.ceil(Math.max(0,s.approved.future-s.approved.saved)/d.extendedMonths);
  s.approved.version=(s.approved.version||1)+1;
  s.approved.updatedAt=new Date().toISOString();
+ s.goalRecoveryAdvice=null;
  s.goal.months=d.extendedMonths;
  s.shockNote='Đã giãn thời hạn theo xác nhận; không tự cắt các khoản thiết yếu.';s.alerts.forEach(x=>{if(x.goalDeadlineRisk)x.read=true});
  save();render();
