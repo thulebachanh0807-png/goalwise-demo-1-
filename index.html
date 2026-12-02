@@ -530,9 +530,9 @@ function monthlyAllocationHtml({futureBudget=null,preview=false,embedded=false}=
    .map(k=>{const name=C.find(([code])=>code===k)[1];
       return '<span style="display:inline-block;padding:7px 9px;border-radius:9px;background:#fce8f3;margin:3px 8px 3px 0">'
       +esc(name)+': <b>'+cash(oldBudget[k])+' → '+cash(newBudget[k])+'</b>/tháng</span>'}).join(''):'';
- const head='<div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">'+(preview?'Xem trước: phân bổ ngân sách từng tháng':'Ngân sách từng tháng sau điều chỉnh')+'</h2>'
+ const head='<div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">'+(preview?'Xem trước: ngân sách các tháng sau':s.futurePlanBaseline?'Ngân sách các tháng sau khi điều chỉnh':'Ngân sách dự kiến từng tháng')+'</h2>'
   +'<span style="color:#8a4b72;font-weight:700">'+(preview?'CHƯA ÁP DỤNG':'DỰ KIẾN')+'</span></div>';
- const explain='<p class="note">Tháng 1 là tháng demo hiện tại: dùng giao dịch đã ghi nhận. Tháng 2–'+a.months+' là ngân sách dự kiến cho các tháng sau, giả định thu nhập và khoản chi khác giữ nguyên. Chọn “Chi tiết” để xem đủ từng khoản.</p>';
+ const explain='<p class="note">Thu nhập dự kiến: <strong>'+cash(a.income)+'/tháng</strong>; dự phòng và trả nợ: <strong>'+cash(a.reserve+a.debt)+'/tháng</strong>. Tháng 1 là tháng demo hiện tại: dùng khoản chi đã ghi nhận. Tháng 2–'+a.months+' là dự kiến theo ngân sách đã duyệt, không tự dự đoán thay đổi thu nhập hoặc chi phí trong tương lai. Mở “Chi tiết” để xem đủ 10 danh mục.</p>';
  const diffNote=differences?'<p class="note"><strong>Các khoản được điều chỉnh so với ngân sách trước:</strong></p><div>'+differences+'</div>':'';
  const trs=rows.map(row=>{
   const isCurrent=row.month===1;
