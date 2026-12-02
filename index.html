@@ -495,6 +495,74 @@ async function suggestGoalRecovery(){
  save();render();
 }
 
+
+function monthByMonthAllocation(futureOverride=null){
+ const a=s.approved;if(!a)return [];
+ const futureBudget=futureOverride||a.budget;
+ const currentBudget=currentMonthBudget();
+ const protectedKeys=C.filter(([k])=>!optional.includes(k)).map(([k])=>k);
+ let cumulative=Math.max(0,Number(a.saved)||0);
+ const rows=[];
+ for(let month=1;month<=Math.max(1,Math.min(120,Number(a.months)||1));month++){
+  const budget=month===1?currentBudget:futureBudget;
+  const amounts=Object.fromEntries(C.map(([k])=>[
+   k,Math.max(0,Number(budget[k])||0,month===1?Number(s.actual[k])||0:0)
+  ]));
+  const essential=sum(protectedKeys.map(k=>amounts[k]));
+  const optionalTotal=sum(optional.map(k=>amounts[k]));
+  const outgoings=essential+optionalTotal;
+  const saving=Number(a.income)-Number(a.debt)-Number(a.reserve)-outgoings;
+  cumulative+=saving;
+  rows.push({month,amounts,essential,optionalTotal,outgoings,saving,cumulative});
+ }
+ return rows;
+}
+function monthlyAllocationHtml({futureBudget=null,preview=false,embedded=false}={}){
+ if(!s.approved||s.approved.recovery)return '';
+ const rows=monthByMonthAllocation(futureBudget);
+ const a=s.approved;
+ const oldBudget=preview?a.budget:(s.futurePlanBaseline||null);
+ const newBudget=futureBudget||a.budget;
+ const differences=oldBudget?optional.filter(k=>Math.abs((Number(oldBudget[k])||0)-(Number(newBudget[k])||0))>0)
+   .map(k=>{const name=C.find(([code])=>code===k)[1];
+      return '<span style="display:inline-block;padding:7px 9px;border-radius:9px;background:#fce8f3;margin:3px 8px 3px 0">'
+      +esc(name)+': <b>'+cash(oldBudget[k])+' → '+cash(newBudget[k])+'</b>/tháng</span>'}).join(''):'';
+ const head='<div class="row" style="gap:12px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">'+(preview?'Xem trước: phân bổ ngân sách từng tháng':'Ngân sách từng tháng sau điều chỉnh')+'</h2>'
+  +'<span style="color:#8a4b72;font-weight:700">'+(preview?'CHƯA ÁP DỤNG':'DỰ KIẾN')+'</span></div>';
+ const explain='<p class="note">Tháng 1 là tháng demo hiện tại: dùng giao dịch đã ghi nhận. Tháng 2–'+a.months+' là ngân sách dự kiến cho các tháng sau, giả định thu nhập và khoản chi khác giữ nguyên. Chọn “Chi tiết” để xem đủ từng khoản.</p>';
+ const diffNote=differences?'<p class="note"><strong>Các khoản được điều chỉnh so với ngân sách trước:</strong></p><div>'+differences+'</div>':'';
+ const trs=rows.map(row=>{
+  const isCurrent=row.month===1;
+  const finalStatus=row.month===rows.length&&row.cumulative<a.future?'<span style="color:#b22656"> · Còn thiếu '+cash(a.future-row.cumulative)+'</span>':'';
+  const detail='<details><summary>Chi tiết</summary><div style="min-width:220px;padding:6px 0">'
+    +C.map(([k,label])=>'<div class="row" style="padding:4px 0;border-bottom:1px solid #f3e6ef"><span>'+esc(label)+'</span><b>'+cash(row.amounts[k])+'</b></div>').join('')
+    +'<div class="row" style="padding:7px 0"><strong>Dự phòng + trả nợ</strong><b>'+cash(a.reserve+a.debt)+'</b></div>'
+    +'</div></details>';
+  return '<tr style="border-bottom:1px solid #f0e4eb;background:'+(isCurrent?'#fff0f7':row.month%2===0?'#fff':'#fcf9fb')+'">'
+  +'<td style="padding:9px;white-space:nowrap"><strong>Tháng '+row.month+'</strong><small style="display:block;color:#877885">'+(isCurrent?'Có giao dịch thực tế demo':'Ngân sách dự kiến')+'</small></td>'
+  +'<td style="padding:9px;text-align:right;white-space:nowrap">'+cash(row.essential)+'</td>'
+  +'<td style="padding:9px;text-align:right;white-space:nowrap">'+cash(row.amounts.shopping)+'</td>'
+  +'<td style="padding:9px;text-align:right;white-space:nowrap">'+cash(row.amounts.fun)+'</td>'
+  +'<td style="padding:9px;text-align:right;white-space:nowrap">'+cash(row.amounts.subscriptions)+'</td>'
+  +'<td style="padding:9px;text-align:right;white-space:nowrap;color:'+(row.saving<0?'#b22656':'#167756')+'"><b>'+cash(row.saving)+'</b></td>'
+  +'<td style="padding:9px;text-align:right;white-space:nowrap"><strong>'+cash(row.cumulative)+'</strong>'+finalStatus+'</td>'
+  +'<td style="padding:9px;min-width:230px">'+detail+'</td></tr>';
+ }).join('');
+ const table='<div style="overflow:auto;max-height:480px;border:1px solid #efdfeb;border-radius:12px;margin-top:12px">'
+   +'<table style="border-collapse:collapse;width:100%;min-width:990px;font-size:12px">'
+   +'<thead><tr style="background:#faeaf3;color:#7f3461;position:sticky;top:0">'
+   +['Tháng','Chi thiết yếu & khác','Mua sắm','Giải trí','Đăng ký','Góp dự kiến','Tích lũy cuối tháng',''].map(x=>'<th style="padding:10px 8px;text-align:left;white-space:nowrap">'+x+'</th>').join('')
+   +'</tr></thead><tbody>'+trs+'</tbody></table></div>';
+ const ending=rows.length?rows[rows.length-1]:null;
+ const result=ending?'<div class="'+(ending.cumulative+1e-6<a.future?'warn':'good')+'" style="margin-top:12px">'
+   +'Tổng dự kiến cuối tháng '+a.months+': <b>'+cash(ending.cumulative)+'</b> / mục tiêu <b>'+cash(a.future)+'</b>. '
+   +(ending.cumulative<a.future?'Còn thiếu '+cash(a.future-ending.cumulative)+'.':'Theo các giả định hiện tại, đủ mục tiêu.')+'</div>':'';
+ return (embedded?'<div style="padding:12px 0">':'<div class="card" id="monthlyAllocation">')
+    +head+explain+diffNote+table+result
+    +'<small>Đây là lịch dự kiến trên dữ liệu mô phỏng, chưa phải giao dịch thật. Nếu phát sinh chi phí khác, GoalWise sẽ phải đánh giá lại.</small>'
+    +'</div>';
+}
+
 function deadlineForecast(){
  const a=s.approved;if(!a||a.recovery)return null;
  const months=Math.max(1,Math.min(120,Math.floor(Number(a.months)||1)));
