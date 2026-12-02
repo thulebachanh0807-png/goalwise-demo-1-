@@ -103,3 +103,21 @@ GoalWise V13 now treats an **unrealistic deadline** as an opportunity to adjust 
 **Ví dụ kiểm thử:** Sau khi duyệt kế hoạch 18 triệu đồng trong 8 tháng (đã có 2 triệu), phát sinh khoản chi bổ sung 650.000 ₫ không thể bù trong tháng hiện tại: dự báo còn 17.350.000 ₫, thiếu 650.000 ₫. Nếu còn 7 tháng tương lai, hệ thống kiểm tra phương án bù ít nhất 92.858 ₫/tháng **nếu** các giới hạn người dùng cho phép, hoặc giãn thành 9 tháng theo giả định tháng sau khôi phục ngân sách. Trong cả hai trường hợp người dùng phải xác nhận và kết quả vẫn không bảo đảm nếu xảy ra thêm khoản chi.
 
 **Giới hạn bản demo:** Luồng mô phỏng ghi nhận phát sinh trong “tháng hiện tại” và giả định các tháng còn lại theo ngân sách đã duyệt. Chưa có dữ liệu giao dịch MoMo thực, đồng bộ lịch sử nhiều tháng liên tục, dự đoán đáng tin cậy các chi phí tương lai hoặc điều khiển gửi tiền thật. Do vậy, lời giải thích luôn dùng “dự kiến” thay cho bảo đảm đạt mục tiêu.
+
+
+## Cập nhật giao diện: ngân sách từng tháng sau điều chỉnh (03/12/2026)
+
+**Vấn đề:** Phiên bản trước mới hiển thị tổng tích lũy tháng 1–8. Người dùng không thấy từng danh mục chi của tháng 2–8 thay đổi ra sao sau khi phát sinh một giao dịch vượt ngân sách. Phiên bản này bổ sung bảng chi tiết tương ứng.
+
+**Cách xem trong demo:**
+1. Tạo và **duyệt kế hoạch** như bình thường. Trong **Mục tiêu**, bật thông báo chi tiêu rồi thử giao dịch mua sắm/y tế phát sinh.
+2. Nếu một danh mục vượt ngân sách, phần **“Điều chỉnh khi có chi phí đột xuất”** hiển thị mức vượt, các danh mục linh hoạt có thể giảm để bù và **khoản tiết kiệm tháng này trước/sau điều chỉnh**. Chỉ bấm **Áp dụng cho tháng này** khi đồng ý. Các mục thiết yếu, bị khóa và mức chi tối thiểu đã xác nhận không bị tự cắt.
+3. Nếu cuối kỳ vẫn thiếu tiền, phần **“Mục tiêu có nguy cơ trễ hạn”** hiển thị bảng **“Xem trước: ngân sách các tháng sau”** TRƯỚC khi chấp nhận phương án bù thiếu. Trong bảng, mỗi tháng có nhóm chi thiết yếu/khác, mua sắm, giải trí, đăng ký dịch vụ, tiền góp dự kiến và tổng tích lũy. Bấm **Chi tiết** để xem đủ 10 danh mục.
+4. Bấm **“Bù thêm ... /tháng cho ... tháng tiếp theo”** để xác nhận. Mở **Tiết kiệm → Ngân sách các tháng sau khi điều chỉnh** hoặc **Mục tiêu → Xem ngân sách chi tiết từng tháng** để xem ngân sách sau khi áp dụng. Tháng hiện tại vẫn giữ chi phí đã phát sinh; các tháng sau dùng ngân sách đã duyệt mới.
+5. Nếu không còn dư địa cắt chi linh hoạt, GoalWise đề xuất rà soát thu chi hoặc giãn thời hạn, thay vì tự rút tiền dự phòng hay giảm khoản thiết yếu.
+
+**Công thức:** Tiết kiệm tháng i = Thu nhập đã duyệt – (Tổng danh mục chi dự kiến tháng i) – Dự phòng – Trả nợ. Tích lũy cuối tháng i = Tiền đã có + tổng khoản góp của tháng 1...i. Tháng 1 lấy mức **cao hơn giữa chi phí thực tế đã ghi nhận và ngân sách đã duyệt theo từng danh mục**. Tháng 2...N là **dự báo lặp ngân sách dự kiến**, chưa phải giao dịch thực tế; không dự đoán tăng/giảm giá theo từng tháng. Kết quả sẽ phải tính lại nếu có thêm giao dịch.
+
+**Ví dụ kiểm thử có thể tái lập:** Kế hoạch mục tiêu 18.000.000 ₫ sau 8 tháng, có 2.000.000 ₫ ban đầu. Nếu phát sinh thêm 650.000 ₫ ở tháng hiện tại, dự kiến cuối tháng 8 chỉ 17.350.000 ₫. Giả sử các tháng sau còn dư địa cắt khoản mua sắm, có thể giảm từ 600.000 ₫ xuống **507.142 ₫ mỗi tháng ở tháng 2–8**. Khi người dùng xác nhận, dự kiến góp 2.092.858 ₫/tháng trong 7 tháng tiếp theo, đạt khoảng 18.000.006 ₫ vào cuối tháng 8. Đây là ví dụ trên dữ liệu giả lập, phụ thuộc mức chi tối thiểu đã xác nhận và giả định không có thêm phát sinh.
+
+**Quan trọng:** Mã V13 chưa có hệ thống đồng bộ lịch sử giao dịch thật qua các tháng hoặc dự báo AI riêng cho từng tháng. Bảng tháng 2...N là **phân bổ ngân sách dự kiến theo quy tắc có kiểm chứng**, không phải khẳng định Gemini tự dự báo được chi tiêu tương lai. Gemini, nếu API online, có thể giải thích/lựa chọn những phương án đã được tính và xác minh; các thay đổi đều cần người dùng đồng ý.
