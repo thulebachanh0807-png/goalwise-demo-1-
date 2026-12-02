@@ -73,3 +73,16 @@ GoalWise V13 now treats an **unrealistic deadline** as an opportunity to adjust 
 **How to test:** Run Render with `python app.py`, open Plan and choose a target that exceeds savings capacity; then test the adjusted deadline and recovery navigation. After approving a sample plan, enable Monitor → choose Y tế +500.000 ₫ → inspect preview → tap Gemini explanation (optional) → confirm or decline. Use a second larger medical expense to verify that uncovered costs are explained instead of causing a crash.
 
 **Limitations:** In-app financial information is illustrative. The scenario uses synthetic transactions, not live MoMo transaction feeds, and the price-context database cannot verify category-level expenses by location. A Free Tier model or API key may lack access/quota; successful provider inference on the user’s Render account still must be tested.
+
+
+## Bối cảnh thị trường tự động (bản thử nghiệm tháng 12/2026)
+
+**Vì sao bỏ ô “Lạm phát giả định %/năm”?** Người dùng không phải tự đoán một chỉ số kinh tế. Trên màn hình tạo mục tiêu, GoalWise hiển thị **CPI bình quân so với cùng kỳ đã được công bố**, kỳ tham chiếu và liên kết tới Cục Thống kê. Không được hiểu CPI là mức tăng giá chắc chắn của laptop hay một hàng hóa cụ thể.
+
+**Cách lấy dữ liệu:** `GET /api/market-context` ở `app.py` gọi `get_market_context()` trong `market_context.py`. Bộ cập nhật kiểm tra trang lưu trữ CPI chính thức của Cục Thống kê (`https://www.nso.gov.vn/cpi-vi/`) và chỉ nhận tỷ lệ **CPI bình quân so với cùng kỳ** có kỳ tham chiếu rõ ràng. Kết quả được đệm 6 giờ. Nếu không truy cập được hoặc không phân tích chắc chắn số liệu mới, server trả bản tham chiếu đã xác minh trong `market_context.json` (4,57% cho 10 tháng đầu 2026, công bố 03/11/2026). Giao diện hiển thị rõ nguồn/trạng thái; không nhận số không có căn cứ.
+
+**AI ứng dụng ra sao:** Mỗi lần gọi các tác vụ Gemini qua `POST /api/ai`, server chủ động chèn `market_context` từ dữ liệu có nguồn (không dùng con số do trình duyệt tự gửi). Gemini có thể dùng bối cảnh CPI cùng thu nhập, chi tiêu và mục tiêu để **giải thích áp lực sức mua và gợi ý điều chỉnh các danh mục linh hoạt**. Bộ tính toán và bộ xác minh vẫn quyết định tiền/thời hạn theo số liệu thật của tình huống mô phỏng, không cho AI tự cắt chi phí thiết yếu hay tạo dữ liệu thị trường.
+
+**Kịch bản so sánh:** Ứng dụng hiển thị khoản góp bổ sung *nếu giả định* giá mục tiêu tăng theo tốc độ CPI bình quân lịch sử, nhưng **không tự cộng tỷ lệ đó vào giá sản phẩm, không thay đổi mục tiêu đã duyệt và không coi kịch bản là dự báo**. Với các sản phẩm điện tử như laptop, diễn biến giá thực tế có thể khác CPI rất nhiều.
+
+**Giới hạn:** Website thống kê có thể thay đổi cấu trúc; khi đó hệ thống trở lại bản lưu có ngày, không “bịa” số mới. Khả năng cập nhật từ website và suy luận Gemini thực tế trên Render còn phụ thuộc kết nối, API key và quyền model; cần kiểm thử trên deployment trước khi tuyên bố hoạt động live. Dữ liệu tỉnh/thành và giá sản phẩm riêng chưa được tự động lấy.

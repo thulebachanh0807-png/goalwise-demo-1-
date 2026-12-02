@@ -1,0 +1,10 @@
+{
+  "metric": "CPI bình quân so với cùng kỳ năm trước",
+  "cpi_percent": 4.57,
+  "reference_period": "2026-10",
+  "published_at": "2026-11-03",
+  "source": "Cục Thống kê - Bộ Tài chính",
+  "source_url": "https://www.nso.gov.vn/du-lieu-va-so-lieu-thong-ke/2026/11/chi-so-gia-tieu-dung-chi-so-gia-vang-va-chi-so-gia-do-la-my-thang-muoi-va-muoi-thang-nam-2026/",
+  "status": "verified_snapshot",
+  "note": "Số bình quân 10 tháng đầu 2026 tăng 4,57% so với cùng kỳ 2025. Dữ liệu lịch sử, không phải dự báo giá sản phẩm hay chỉ số lạm phát tương lai."
+}
