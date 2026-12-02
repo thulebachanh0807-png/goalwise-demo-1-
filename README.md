@@ -86,3 +86,20 @@ GoalWise V13 now treats an **unrealistic deadline** as an opportunity to adjust 
 **Kịch bản so sánh:** Ứng dụng hiển thị khoản góp bổ sung *nếu giả định* giá mục tiêu tăng theo tốc độ CPI bình quân lịch sử, nhưng **không tự cộng tỷ lệ đó vào giá sản phẩm, không thay đổi mục tiêu đã duyệt và không coi kịch bản là dự báo**. Với các sản phẩm điện tử như laptop, diễn biến giá thực tế có thể khác CPI rất nhiều.
 
 **Giới hạn:** Website thống kê có thể thay đổi cấu trúc; khi đó hệ thống trở lại bản lưu có ngày, không “bịa” số mới. Khả năng cập nhật từ website và suy luận Gemini thực tế trên Render còn phụ thuộc kết nối, API key và quyền model; cần kiểm thử trên deployment trước khi tuyên bố hoạt động live. Dữ liệu tỉnh/thành và giá sản phẩm riêng chưa được tự động lấy.
+
+
+## Cập nhật: Kế hoạch thích ứng khi có chi phí đột xuất (02/12/2026)
+
+**Vấn đề giải quyết:** Một kế hoạch ban đầu đạt mục tiêu có thể trở thành không khả thi sau khi ghi nhận khoản chi mới. GoalWise không tiếp tục khẳng định “đạt mục tiêu đúng hạn” chỉ vì đã từng duyệt kế hoạch.
+
+**Cách sử dụng:** Vào **Mục tiêu**, bật thông báo và thử nút **Y tế đột xuất +500.000 ₫** hoặc ghi thêm một giao dịch giả lập. Ứng dụng cập nhật phần tiết kiệm khả dụng của tháng hiện tại, dự báo tổng tích lũy tại thời hạn đã đặt và hiển thị khoảng thiếu. Xem cùng kết quả tại trang **Tiết kiệm**.
+
+**Phương án được kiểm tra:** (1) Bù phần thiếu bằng cách giảm những khoản linh hoạt của **các tháng tiếp theo**, với mức giảm cụ thể, không động vào ngưỡng tối thiểu, danh mục đã khóa hay tiền thiết yếu; (2) giãn thời hạn tới mốc có thể đạt nếu dòng tiền kỳ vọng dương; (3) rà soát thu chi. Mọi thay đổi phải được người dùng xác nhận. Việc thay ngân sách của các tháng tiếp theo **không được xóa hoặc giảm những khoản đã thực sự chi trong tháng hiện tại**.
+
+**Vai trò AI:** Nút **Gemini gợi ý phương án** gọi tác vụ `adapt` với danh sách phương án đã được hệ thống tính và kiểm tra. Gemini có thể lựa chọn và giải thích nhưng không tự thay đổi số tiền, danh mục bị khóa hoặc thời hạn; khi Gemini chưa khả dụng, app trình bày gợi ý theo quy tắc và ghi rõ nguồn.
+
+**Kịch bản tương lai:** Mục **Thử kịch bản có thêm chi phí bất thường** trên trang Tiết kiệm cho phép thử chi phí mỗi tháng và số tháng có thể phát sinh. Đây chỉ là kiểm tra độ nhạy; không ghi giao dịch, không tự thay đổi kế hoạch và không khẳng định dự báo tương lai.
+
+**Ví dụ kiểm thử:** Sau khi duyệt kế hoạch 18 triệu đồng trong 8 tháng (đã có 2 triệu), phát sinh khoản chi bổ sung 650.000 ₫ không thể bù trong tháng hiện tại: dự báo còn 17.350.000 ₫, thiếu 650.000 ₫. Nếu còn 7 tháng tương lai, hệ thống kiểm tra phương án bù ít nhất 92.858 ₫/tháng **nếu** các giới hạn người dùng cho phép, hoặc giãn thành 9 tháng theo giả định tháng sau khôi phục ngân sách. Trong cả hai trường hợp người dùng phải xác nhận và kết quả vẫn không bảo đảm nếu xảy ra thêm khoản chi.
+
+**Giới hạn bản demo:** Luồng mô phỏng ghi nhận phát sinh trong “tháng hiện tại” và giả định các tháng còn lại theo ngân sách đã duyệt. Chưa có dữ liệu giao dịch MoMo thực, đồng bộ lịch sử nhiều tháng liên tục, dự đoán đáng tin cậy các chi phí tương lai hoặc điều khiển gửi tiền thật. Do vậy, lời giải thích luôn dùng “dự kiến” thay cho bảo đảm đạt mục tiêu.
