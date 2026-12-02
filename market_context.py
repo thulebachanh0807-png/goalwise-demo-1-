@@ -94,7 +94,7 @@ def _parse_cpi(article_text):
         r"(?:Bình quân|Tính chung)\s+"
         r"(?P<month>" + month_names + r"|\d{1,2})\s+tháng\s+năm\s+"
         r"(?P<year>20\d{2})\s*[,;:.]?\s*"
-        r"(?:chỉ số giá tiêu dùng\s*\\(CPI\\)|CPI)\s+tăng\s+"
+        r"(?:chỉ số giá tiêu dùng\s*\(CPI\)|CPI)\s+tăng\s+"
         r"(?P<value>\d{1,2}[,.]\d{1,2})\s*%"
     )
     match = re.search(pattern, article_text, flags=re.I)
