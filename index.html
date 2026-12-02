@@ -216,7 +216,7 @@ function evaluate(plan){
  return {...q,total,after:capacity,feasible:capacity>=q.required,eta:goalMonthFor(capacity)}
 }
 function history(k){return [0,1,2].map(m=>stats(m).cats[k])}
-function invalidate(){s.confirmed=false;s.draft=null;s.adaptiveAdvice=null;s.shockDraft=null;s.monthBudget=null;s.shockNote='';if(s.approved){s.approved=null;s.monitor=false;s.alerts=[];s.actual={}}save()}
+function invalidate(){s.confirmed=false;s.draft=null;s.adaptiveAdvice=null;s.shockDraft=null;s.monthBudget=null;s.shockNote='';s.futureExpenseScenario=null;s.goalRecoveryAdvice=null;if(s.approved){s.approved=null;s.monitor=false;s.alerts=[];s.actual={}}save()}
 function go(p){if(aiBusy)return;page=p;simulation=null;render();window.scrollTo(0,0)}
 function field(label,key,type='number'){return '<label class="field"><span>'+label+'</span><input id="'+key+'" type="'+type+'" '+(type==='number'?'min="0" step="any"':'')+' value="'+esc(s.goal[key])+'"></label>'}
 function select(label,key,options){return '<label class="field"><span>'+label+'</span><select id="'+key+'">'+options.map(([v,l])=>'<option value="'+v+'" '+(s.goal[key]===v?'selected':'')+'>'+l+'</option>').join('')+'</select></label>'}
@@ -433,7 +433,7 @@ function recordSpend(k,amount){if(!s.approved||!s.monitor||!amount||!C.some(c=>c
 // Preview rebalance whenever an expense breaches its category limit.
 if(now>b){s.shockDraft=makeShockDraft();s.shockNote='Có khoản chi mới vượt dự toán. Xem gợi ý cân đối và chỉ áp dụng nếu đồng ý.';}
 s.goalRecoveryAdvice=null;const goalRisk=deadlineForecast();
- if(goalRisk&&goalRisk.missing>0&&!s.alerts.some(a=>a.goalDeadlineRisk)){
+ if(goalRisk&&goalRisk.missing>0&&!s.alerts.some(a=>a.goalDeadlineRisk&&!a.resolved)){
   const risk={title:'Mục tiêu có nguy cơ trễ hạn',text:'Dự kiến cuối '+goalRisk.months+' tháng còn thiếu '+cash(goalRisk.missing)+'. Xem cách bù ngân sách hoặc giãn thời hạn.',level:3,read:false,time:new Date().toISOString(),goalDeadlineRisk:true};
   s.alerts.unshift(risk);if(!notice)notice=risk;
  }
@@ -539,7 +539,7 @@ function applyFuturePlan(){
  s.approved.version=(s.approved.version||1)+1;
  s.approved.updatedAt=new Date().toISOString();
  s.goalRecoveryAdvice=null;
- s.shockNote='Đã xác nhận ngân sách cho các tháng tiếp theo. Giao dịch hiện tại vẫn được tính đủ; sẽ đánh giá lại nếu có khoản phát sinh mới.';s.alerts.forEach(x=>{if(x.goalDeadlineRisk)x.read=true});
+ s.shockNote='Đã xác nhận ngân sách cho các tháng tiếp theo. Giao dịch hiện tại vẫn được tính đủ; sẽ đánh giá lại nếu có khoản phát sinh mới.';s.alerts.forEach(x=>{if(x.goalDeadlineRisk){x.read=true;x.resolved=true}});
  save();render();
 }
 function extendAfterExpense(){
@@ -551,7 +551,7 @@ function extendAfterExpense(){
  s.approved.updatedAt=new Date().toISOString();
  s.goalRecoveryAdvice=null;
  s.goal.months=d.extendedMonths;
- s.shockNote='Đã giãn thời hạn theo xác nhận; không tự cắt các khoản thiết yếu.';s.alerts.forEach(x=>{if(x.goalDeadlineRisk)x.read=true});
+ s.shockNote='Đã giãn thời hạn theo xác nhận; không tự cắt các khoản thiết yếu.';s.alerts.forEach(x=>{if(x.goalDeadlineRisk){x.read=true;x.resolved=true}});
  save();render();
 }
 
