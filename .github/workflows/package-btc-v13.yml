@@ -1,0 +1,126 @@
+name: Package GoalWise V13 for BTC
+on:
+  push:
+    branches: [submission/goalwise-v13-btc-20261203]
+    paths:
+      - '.github/workflows/package-btc-v13.yml'
+      - 'README_BTC.md'
+      - 'tests/test_smoke.py'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Python dependency
+        run: python -m pip install --quiet -r requirements.txt
+      - name: Verify Python syntax and smoke tests
+        run: |
+          python -m py_compile app.py market_context.py tests/test_smoke.py
+          python -m unittest discover -s tests -v
+      - name: Check browser JavaScript syntax
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          src=Path("index.html").read_text(encoding="utf-8")
+          scripts=re.findall(r"<script\b[^>]*>([\s\S]*?)</script>",src,flags=re.I)
+          assert scripts, "No inline script found in index.html"
+          Path("/tmp/goalwise_v13_inline.js").write_text("\n".join(scripts),encoding="utf-8")
+          print("Extracted",len(scripts),"script block(s)")
+          PY
+          node --check /tmp/goalwise_v13_inline.js
+      - name: Assemble source package, README and integrity manifest
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, re, zipfile
+          from pathlib import Path
+
+          root=Path.cwd()
+          folder="GoalWise_AI_V13_yofi_BTC"
+          archive=Path("GoalWise_AI_V13_yofi_BTC_SourceCode_2026-12-03.zip")
+          sources=[
+              "index.html","app.py","market_context.py","market_context.json",
+              "evidence.json","data/evidence.json","data/rates.json",
+              "requirements.txt","START_WINDOWS.bat","START_MAC_LINUX.sh",
+              "tests/test_smoke.py",
+          ]
+          mapping={"README.md":"README_BTC.md"}
+          mapping.update({x:x for x in sources})
+          hashes={}
+          patterns={
+              "Google API key":re.compile(rb"AIza[A-Za-z0-9_-]{32,}"),
+              "GitHub token":re.compile(rb"ghp_[A-Za-z0-9]{35,}"),
+              "OpenAI API key":re.compile(rb"sk-[A-Za-z0-9]{30,}"),
+              "AWS access key":re.compile(rb"AKIA[0-9A-Z]{16}"),
+              "Private key PEM":re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+          }
+          with zipfile.ZipFile(archive,"w",zipfile.ZIP_DEFLATED,compresslevel=9) as z:
+              for dest,src in sorted(mapping.items()):
+                  p=root/src
+                  assert p.is_file(),f"Missing package source: {src}"
+                  blob=p.read_bytes()
+                  for label,regex in patterns.items():
+                      assert regex.search(blob) is None,f"Potential {label} found in {src}"
+                  hashes[dest]={"sha256":hashlib.sha256(blob).hexdigest(),"bytes":len(blob)}
+                  info=zipfile.ZipInfo(f"{folder}/{dest}",date_time=(2026,12,3,0,0,0))
+                  info.compress_type=zipfile.ZIP_DEFLATED
+                  info.external_attr=(0o755 if dest.endswith(".sh") else 0o644)<<16
+                  z.writestr(info,blob,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
+              manifest={
+                  "project":"GoalWise AI V13","team":"yofi","submission_date":"2026-12-03",
+                  "demo_url":"https://goalwise-yofi-demo.onrender.com/",
+                  "source_branch":"submission/goalwise-v13-btc-20261203",
+                  "source_commit":os.getenv("GITHUB_SHA","unavailable"),
+                  "files":hashes,
+                  "notes":"All live source files; no secrets; no legacy/slide/PDF media."
+              }
+              info=zipfile.ZipInfo(f"{folder}/SOURCE_MANIFEST.json",date_time=(2026,12,3,0,0,0))
+              info.compress_type=zipfile.ZIP_DEFLATED
+              info.external_attr=0o644<<16
+              z.writestr(info,json.dumps(manifest,ensure_ascii=False,indent=2)+"\n")
+
+          with zipfile.ZipFile(archive) as z:
+              bad=z.testzip()
+              assert bad is None,f"Damaged file in archive: {bad}"
+              names=z.namelist()
+              assert f"{folder}/README.md" in names,"README missing"
+              assert len([x for x in names if x.endswith("/README.md")])==1,"Multiple README files included"
+              assert not any(x.endswith((".env",".pem",".key")) for x in names)
+              assert len(names)==len(mapping)+1
+              print("ARCHIVE_VALIDATION=PASS")
+              print("SOURCE_FILE_COUNT=",len(mapping))
+              print("ZIP_FILE_ENTRIES=",len(names))
+              print("ZIP_BYTES=",archive.stat().st_size)
+              for name in names:
+                  print(" -",name)
+          PY
+      - name: Re-test extracted ZIP (the actual delivery)
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          p=Path("GoalWise_AI_V13_yofi_BTC_SourceCode_2026-12-03.zip")
+          out=Path("/tmp/goalwise_btc_extract")
+          with ZipFile(p) as z:
+              z.extractall(out)
+          assert (out/"GoalWise_AI_V13_yofi_BTC/README.md").is_file()
+          print("Unzipped delivery OK:",out)
+          PY
+          cd /tmp/goalwise_btc_extract/GoalWise_AI_V13_yofi_BTC
+          python -m unittest discover -s tests -v
+      - name: Upload verified ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoalWise-AI-V13-BTC-SourceCode
+          path: GoalWise_AI_V13_yofi_BTC_SourceCode_2026-12-03.zip
+          retention-days: 14
+      - name: Commit ZIP into submission branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add GoalWise_AI_V13_yofi_BTC_SourceCode_2026-12-03.zip
+          git diff --cached --quiet || (git commit -m "release: package verified GoalWise V13 source ZIP with single README for BTC" && git push)
