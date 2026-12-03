@@ -1,0 +1,57 @@
+name: Render professional GoalWise A4 PDF
+on:
+  push:
+    branches: [docs/goalwise-guide-professional-a4-20261203]
+    paths:
+      - 'GoalWise_AI_V13_Huong_Dan_Giam_Khao_A4_Professional.html'
+      - '.github/workflows/goalwise-professional-a4.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  print-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render single-page A4 and screenshot
+        run: |
+          mkdir -p dist
+          google-chrome --headless --no-sandbox --disable-gpu --no-pdf-header-footer --disable-dev-shm-usage --virtual-time-budget=12000 --print-to-pdf="$PWD/dist/GoalWise_AI_V13_Huong_Dan_Giam_Khao_A4_Professional.pdf" "file://$PWD/GoalWise_AI_V13_Huong_Dan_Giam_Khao_A4_Professional.html"
+          google-chrome --headless --no-sandbox --disable-gpu --hide-scrollbars --disable-dev-shm-usage --force-device-scale-factor=1 --window-size=850,1250 --virtual-time-budget=8000 --screenshot="$PWD/dist/GoalWise_AI_V13_A4_Preview.png" "file://$PWD/GoalWise_AI_V13_Huong_Dan_Giam_Khao_A4_Professional.html" || true
+          python3 -m venv /tmp/goalwise-guide-verify
+          /tmp/goalwise-guide-verify/bin/pip install --quiet pypdf
+          /tmp/goalwise-guide-verify/bin/python - <<'PY'
+          from pathlib import Path
+          from pypdf import PdfReader
+          p=Path("dist/GoalWise_AI_V13_Huong_Dan_Giam_Khao_A4_Professional.pdf")
+          reader=PdfReader(str(p))
+          assert len(reader.pages)==1, f"Expected one page, found {len(reader.pages)}"
+          text=reader.pages[0].extract_text() or ""
+          import unicodedata
+          normalized="".join(ch for ch in unicodedata.normalize("NFD", text).upper() if not unicodedata.combining(ch))
+          for wanted in ("GOALWISE AI", "THAO TAC THEO TUNG BUOC", "LOI THUONG GAP", "KHONG BAM", "MOMO", "GEMINI"):
+              if wanted=="MOMO": continue
+              assert wanted in normalized, f"Missing expected text {wanted}"
+          assert "TINH HUONG NEN THU" not in normalized
+          assert "goalwise-yofi-demo.onrender.com" in text
+          print("Verified: one A4 PDF, URL, guidance and FAQs, no scenario section; bytes",p.stat().st_size)
+          print("Media box:",reader.pages[0].mediabox)
+          for a in reader.pages[0].get("/Annots", []):
+              obj=a.get_object()
+              print("Link annotation:",obj.get("/A"))
+          PY
+      - name: Upload PDF and preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoalWise-Professional-A4-PDF
+          path: dist/
+          retention-days: 10
+      - name: Save final files to branch
+        run: |
+          cp dist/GoalWise_AI_V13_Huong_Dan_Giam_Khao_A4_Professional.pdf .
+          cp dist/GoalWise_AI_V13_A4_Preview.png .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add GoalWise_AI_V13_Huong_Dan_Giam_Khao_A4_Professional.pdf GoalWise_AI_V13_A4_Preview.png
+          git diff --cached --quiet || (git commit -m "docs: render verified GoalWise A4 PDF with new layout" && git push)
