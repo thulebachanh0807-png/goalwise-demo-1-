@@ -1,0 +1,36 @@
+name: Build GoalWise A4 judge guide PDF
+on:
+  push:
+    branches: [docs/goalwise-pdf-a4-20261203]
+    paths:
+      - 'GoalWise_AI_V13_Huong_dan_BTC_A4_chi_tiet.html'
+      - '.github/workflows/goalwise-guide-pdf.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render-pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render A4 PDF with headless Chrome
+        run: |
+          google-chrome --version
+          mkdir -p output
+          google-chrome --headless --no-sandbox --disable-gpu --no-pdf-header-footer --disable-dev-shm-usage --virtual-time-budget=12000 --print-to-pdf="$PWD/output/GoalWise_AI_V13_Huong_dan_BTC_A4_chi_tiet.pdf" "file://$PWD/GoalWise_AI_V13_Huong_dan_BTC_A4_chi_tiet.html"
+          pdfinfo output/GoalWise_AI_V13_Huong_dan_BTC_A4_chi_tiet.pdf | grep -E 'Pages:|Page size:'
+          test "$(pdfinfo output/GoalWise_AI_V13_Huong_dan_BTC_A4_chi_tiet.pdf | awk '/Pages:/ {print $2}')" = "1"
+      - name: Upload PDF as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GoalWise-AI-V13-A4-guide-PDF
+          path: output/GoalWise_AI_V13_Huong_dan_BTC_A4_chi_tiet.pdf
+          retention-days: 15
+      - name: Commit PDF to this branch
+        run: |
+          cp output/GoalWise_AI_V13_Huong_dan_BTC_A4_chi_tiet.pdf .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add GoalWise_AI_V13_Huong_dan_BTC_A4_chi_tiet.pdf
+          git diff --cached --quiet || (git commit -m "docs: render updated GoalWise PDF one-page handout" && git push)
