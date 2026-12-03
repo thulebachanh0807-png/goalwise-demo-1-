@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoalWise AI V13 | Hướng dẫn dùng thử cho Ban giám khảo</title>
+<style>
+  :root{--pink:#A50064;--pink2:#d6258f;--rose:#fff0f7;--pale:#fff9fc;--ink:#25232b;--muted:#605a68;--line:#f0dce9;--green:#0d8063}
+  *{box-sizing:border-box}
+  @page{size:A4 portrait;margin:0}
+  html{background:#f1edf1}
+  body{margin:0;color:var(--ink);font-family:Arial,"Segoe UI",sans-serif;font-size:11.3px;line-height:1.36;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:794px;margin:18px auto;background:white;border-radius:12px;padding:12px 16px;box-shadow:0 5px 20px #3e103317;font-size:13px}
+  .toolbar button{cursor:pointer;background:var(--pink);border:0;border-radius:8px;color:#fff;font-weight:700;padding:10px 14px}
+  #sheet{width:210mm;height:297mm;background:white;margin:0 auto 30px;padding:31px 34px 26px;overflow:hidden;box-shadow:0 9px 36px #3e103326;display:flex;flex-direction:column}
+  .brandline{font-size:10px;font-weight:800;color:var(--pink);letter-spacing:1.4px}
+  h1{font-size:32px;line-height:1.09;letter-spacing:-.65px;margin:5px 0 5px;color:var(--pink);font-weight:900}
+  h1 em{font-style:normal;color:#27212a}
+  .tagline{font-size:12.7px;color:#5c5060;line-height:1.38;margin:0 0 13px;max-width:640px}
+  .demo{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:15px;align-items:center;background:#fff0f7;border-left:4px solid var(--pink2);border-radius:8px;padding:12px 13px 11px}
+  .demo-label{font-size:11px;font-weight:800;color:var(--pink);letter-spacing:.3px}
+  .demo-url{display:block;color:var(--pink);font-size:15px;font-weight:800;text-decoration:none;margin-top:5px;letter-spacing:-.1px}
+  .demo-note{font-size:10.3px;color:#695966;margin-top:5px;line-height:1.35}
+  .qr{width:74px;height:74px;border:4px solid #fff;border-radius:3px;background:#fff;display:block}
+  .stepsbar{display:flex;align-items:center;gap:9px;padding:11px 0 11px;border-bottom:1px solid var(--line);color:#51404e;font-size:10.6px}
+  .stepsbar strong{color:var(--pink);white-space:nowrap;font-size:10.6px}
+  .stepsbar span{background:#fbf2f7;padding:5px 8px;border-radius:7px;flex:1;text-align:center}
+  .bodygrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.94fr);gap:23px;padding-top:16px;flex:1;min-height:0}
+  section{min-width:0}
+  .sectop{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+  .sectnum{background:var(--pink);color:white;border-radius:7px;font-weight:800;font-size:15px;min-width:34px;text-align:center;padding:8px 0}
+  .sectname{font-size:15px;font-weight:800;color:var(--pink);letter-spacing:-.15px;line-height:1.16}
+  .sectdesc{font-size:10px;color:#786b76;margin-top:3px}
+  .item{padding:0 0 10px;margin:0 0 10px;border-bottom:1px solid var(--line);break-inside:avoid}
+  .item:last-of-type{margin-bottom:0;border-bottom:0}
+  .item-head{font-size:12.1px;line-height:1.27;color:#77124f;font-weight:800;margin-bottom:4px}
+  .item-number{display:inline-block;min-width:18px;color:var(--pink)}
+  .item-body{margin:0;color:#39313b;font-size:11.1px;line-height:1.37}
+  .item-body b{font-weight:700;color:#5a2551}
+  .faq{margin:0 0 9px;padding:0 0 9px;border-bottom:1px solid var(--line);break-inside:avoid}
+  .faq:last-of-type{border-bottom:none;margin-bottom:0}
+  .q{font-size:11.8px;line-height:1.24;color:#77124f;font-weight:800;margin:0 0 3px}
+  .a{font-size:11px;line-height:1.36;color:#3e3540;margin:0}
+  .note{margin:13px 0 0;padding:9px 10px;background:#fff6fa;border-radius:7px;border:1px solid #f3dce9;color:#604b5b;font-size:10.2px;line-height:1.36}
+  .note strong{color:var(--pink)}
+  .footer{margin-top:8px;border-top:1px solid var(--line);padding-top:9px;display:flex;justify-content:space-between;align-items:center;gap:15px;font-size:9.8px;color:#847480}
+  .footer b{color:var(--pink)}
+  @media print{html{background:white} .toolbar{display:none!important} #sheet{margin:0;box-shadow:none;height:297mm;page-break-after:avoid;break-after:avoid}}
+</style>
+</head>
+<body>
+<div class="toolbar"><span>Bản dành cho giám khảo · A4, 1 trang · Nội dung đã tinh gọn</span><button onclick="window.print()">In / Lưu PDF</button></div>
+<article id="sheet">
+  <header>
+    <div class="brandline">YOFI / HƯỚNG DẪN THAO TÁC DEMO</div>
+    <h1>GOALWISE AI <em>V13</em></h1>
+    <p class="tagline">Trợ lý lập ngân sách theo mục tiêu, cảnh báo vượt chi và hỗ trợ lựa chọn phương án tiết kiệm phù hợp.</p>
+    <div class="demo">
+      <div>
+        <div class="demo-label">MỞ DEMO TRỰC TUYẾN · KHÔNG CẦN ĐĂNG NHẬP</div>
+        <a class="demo-url" href="https://goalwise-yofi-demo.onrender.com/">https://goalwise-yofi-demo.onrender.com/</a>
+        <div class="demo-note">Nhấn liên kết hoặc quét QR. Khuyến nghị mở trong Chrome/Edge. Dữ liệu trong sản phẩm là mô phỏng, không liên kết ngân hàng thật.</div>
+      </div>
+      <a href="https://goalwise-yofi-demo.onrender.com/" aria-label="Mở GoalWise demo"><img class="qr" src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=5&data=https%3A%2F%2Fgoalwise-yofi-demo.onrender.com%2F" alt="Mã QR liên kết đến GoalWise"></a>
+    </div>
+    <div class="stepsbar"><strong>QUY TRÌNH NHANH</strong><span>Đồng ý dữ liệu → Đặt mục tiêu → Tạo đề xuất → Duyệt → Theo dõi → Tiết kiệm</span></div>
+  </header>
+  <div class="bodygrid">
+    <section aria-label="Hướng dẫn sử dụng">
+      <div class="sectop"><span class="sectnum">01</span><div><div class="sectname">Thao tác theo từng bước</div><div class="sectdesc">Từ lần mở ứng dụng đến lúc xem ngân hàng</div></div></div>
+      <div class="item"><div class="item-head"><span class="item-number">1.</span> Mở demo & cấp quyền dữ liệu</div><p class="item-body">Bấm <b>“Lập kế hoạch cùng AI”</b>, tích ô đồng ý sử dụng dữ liệu demo rồi chọn <b>“Tiếp tục”</b>. Ứng dụng không yêu cầu tài khoản thật.</p></div>
+      <div class="item"><div class="item-head"><span class="item-number">2.</span> Xem thu–chi và đặt mục tiêu</div><p class="item-body">Ở <b>“Bức tranh tài chính”</b>, xem thu nhập và danh mục chi. Chọn <b>“Tạo mục tiêu”</b>: thử laptop 18 triệu, đã có 2 triệu, 8 tháng; dự phòng 300.000đ/tháng.</p></div>
+      <div class="item"><div class="item-head"><span class="item-number">3.</span> Tạo đề xuất ngân sách</div><p class="item-body">Chọn <b>“Tiếp tục tối ưu ngân sách”</b>. Xem mức chi tối thiểu cho Mua sắm, Giải trí, Đăng ký dịch vụ. Có thể bấm <b>“AI gợi ý mức chi”</b>; tích ô xác nhận rồi bấm <b>“Tạo đề xuất”</b>.</p></div>
+      <div class="item"><div class="item-head"><span class="item-number">4.</span> Xem và phê duyệt</div><p class="item-body">So sánh mức chi hiện tại và đề xuất, bấm <b>“Vì sao đề xuất?”</b> để xem giải thích. Có thể khóa khoản cần giữ hoặc tối ưu lại. Cuối cùng chọn <b>“Áp dụng kế hoạch”</b>.</p></div>
+      <div class="item"><div class="item-head"><span class="item-number">5.</span> Bật cảnh báo vượt chi</div><p class="item-body">Vào <b>“Mục tiêu”</b>, bật thông báo chi tiêu tự động (mô phỏng). Thử <b>“Mua sắm +200.000 ₫”</b>. GoalWise cảnh báo nếu giao dịch chạm/vượt ngưỡng và tính ảnh hưởng đến mục tiêu.</p></div>
+      <div class="item"><div class="item-head"><span class="item-number">6.</span> Xem ngân sách các tháng sau</div><p class="item-body">Khi phát sinh khoản chi, xem <b>“Điều chỉnh khi có chi phí đột xuất”</b>. Nếu mục tiêu có nguy cơ trễ hạn, xem trước ngân sách từng tháng; bấm <b>“Chi tiết”</b> để thấy đủ danh mục. Chỉ áp dụng thay đổi sau khi đồng ý.</p></div>
+      <div class="item"><div class="item-head"><span class="item-number">7.</span> Tiết kiệm, ngân hàng và PDF</div><p class="item-body">Vào <b>“Tiết kiệm”</b>, mở so sánh ngân hàng; nhập số tiền, thời điểm gửi và ưu tiên lãi suất/linh hoạt/ngân hàng đang dùng. Xem kỳ hạn, điều kiện rút. Xuất báo cáo thu–chi bằng <b>Save as PDF</b>.</p></div>
+    </section>
+    <section aria-label="Lỗi thường gặp">
+      <div class="sectop"><span class="sectnum">02</span><div><div class="sectname">Lỗi thường gặp & cách khắc phục</div><div class="sectdesc">Kiểm tra nhanh ngay khi gặp vấn đề</div></div></div>
+      <div class="faq"><div class="q">Không bấm được “Tạo đề xuất”</div><p class="a">Kiểm tra 3 mức chi tối thiểu hợp lệ. Sau khi sửa, tích lại ô <b>xác nhận có thể duy trì</b>, rồi tạo đề xuất.</p></div>
+      <div class="faq"><div class="q">Chưa mở được mục “Tiết kiệm”</div><p class="a">Cần cấp quyền dữ liệu và <b>duyệt kế hoạch</b>. Nếu dòng tiền âm, mở <b>“Rà soát thu chi”</b> trước.</p></div>
+      <div class="faq"><div class="q">Không có thông báo sau giao dịch</div><p class="a">Kiểm tra đã bật cảnh báo ở <b>“Mục tiêu”</b> và giao dịch đủ để chạm ngưỡng. Xem biểu tượng chuông.</p></div>
+      <div class="faq"><div class="q">Không thấy bảng điều chỉnh tháng sau</div><p class="a">Bảng dự kiến nằm tại <b>“Tiết kiệm”</b> hoặc <b>“Mục tiêu”</b>. Bảng <b>xem trước phương án bù</b> chỉ xuất hiện khi cuối kỳ còn thiếu tiền.</p></div>
+      <div class="faq"><div class="q">Không giảm được khoản chi để bù</div><p class="a">Khoản có thể bị khóa, đã chi vượt hoặc chạm mức tối thiểu. Kiểm tra giới hạn; nếu không đủ, cân nhắc <b>giãn hạn</b>.</p></div>
+      <div class="faq"><div class="q">Không nhận được phương án ngân hàng</div><p class="a">Tiền gửi phải lớn hơn 0, không vượt vốn dự kiến. Kiểm tra kỳ hạn và chọn ngân hàng đang dùng nếu không muốn mở tài khoản mới.</p></div>
+      <div class="faq"><div class="q">Gemini không phản hồi / hiện “Offline”</div><p class="a">Kết nối API chưa sẵn sàng. GoalWise vẫn tính dòng tiền và gợi ý theo <b>quy tắc dự phòng</b>; không cần đăng nhập Gemini.</p></div>
+      <div class="faq"><div class="q">Muốn xóa thao tác thử hoặc thu hồi quyền</div><p class="a">Mở <b>“Chế độ Demo” → “Đặt lại dữ liệu”</b> và xác nhận; cần tích đồng ý lại. Tùy chọn <b>“Thu hồi đồng ý”</b> ở cùng trang.</p></div>
+      <div class="faq"><div class="q">Không mở được website</div><p class="a">Kiểm tra Internet/đường dẫn, dùng Chrome hoặc Edge và tải lại nếu máy chủ Render đang khởi động.</p></div>
+    </section>
+  </div>
+  <div class="note"><strong>LƯU Ý VỀ BẢN THỬ:</strong> Cảnh báo và phép tính ngân sách chạy theo quy tắc; Gemini hỗ trợ giải thích/đề xuất khi API sẵn sàng. Kế hoạch các tháng sau là ước tính, không phải giao dịch thực tế. Lãi suất chỉ để tham khảo, cần kiểm tra lại với ngân hàng; ứng dụng không thực hiện gửi tiền thật.</div>
+  <div class="footer"><span><b>YOFI</b> · GOALWISE AI V13</span><span>HƯỚNG DẪN A4  ·  03.12.2026</span></div>
+</article>
+</body>
+</html>
