@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoalWise AI V13 — Hướng dẫn giám khảo (A4)</title>
+<style>
+:root{--pink:#a50064;--accent:#d22586;--rose:#fff0f7;--ink:#24202b;--muted:#625b67;--line:#ead6e3;--green:#146f55}
+*{box-sizing:border-box}
+html{background:#f5f1f5}body{font-family:Arial,"Segoe UI",sans-serif;color:var(--ink);margin:0;font-size:8.35pt;line-height:1.29}
+.print-actions{max-width:210mm;margin:12px auto;background:white;padding:9px 13px;border-radius:10px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 2px 12px #0001;font-size:12px}
+button{background:var(--pink);color:white;border:0;border-radius:6px;padding:8px 16px;cursor:pointer;font-weight:700}
+.sheet{width:210mm;min-height:297mm;margin:0 auto 24px;background:#fff;padding:9.5mm 10.2mm 8.5mm;box-shadow:0 4px 28px #0002;position:relative;overflow:hidden}
+.eyebrow{font-size:8pt;color:var(--pink);font-weight:800;letter-spacing:.6px}
+h1{font-size:23pt;color:var(--pink);letter-spacing:-.55px;line-height:1.05;margin:3px 0 5px}
+.subtitle{font-size:8.9pt;margin:0 0 9px;color:#4b3f4c}
+.urlbox{background:var(--rose);display:grid;grid-template-columns:1fr 69px;gap:12px;padding:10px 12px;border-radius:6px;border-left:4px solid var(--accent)}
+.urlbox .label{font-weight:800;color:var(--pink);font-size:8.2pt}
+.urlbox a{color:var(--pink);font-size:10pt;font-weight:800;overflow-wrap:anywhere;text-decoration:none}
+.urlbox p{font-size:7.45pt;color:var(--muted);margin:4px 0 0}
+.qr{width:66px;height:66px;object-fit:contain;background:white;border:1px solid #eee}
+.path{margin-top:7px;padding:6px 10px;background:#fbf4f8;border-radius:3px;font-size:8.1pt;line-height:1.3}
+.path b{color:var(--pink)}
+.columns{display:grid;grid-template-columns:1fr 0.95fr;gap:15px;margin-top:12px}
+.section{color:var(--pink);font-weight:900;font-size:10.2pt;letter-spacing:.15px;margin:0 0 5px}
+.item{margin:0 0 6px;break-inside:avoid}
+.item .name{display:block;color:var(--pink);font-weight:800;font-size:8.6pt;margin-bottom:1px}
+.item p{margin:0;color:#2f2932}
+.subsection{color:var(--pink);font-weight:900;font-size:9.55pt;margin:10px 0 5px;padding-top:6px;border-top:1px solid var(--line)}
+.case{padding:0;margin:0 0 5px;break-inside:avoid}
+.case b{color:var(--pink)}
+.case p{margin:1px 0 0}
+.faq{margin-bottom:6px;break-inside:avoid}
+.faq b{color:var(--pink);display:block;font-size:8.1pt}
+.faq p{margin:1px 0 0}
+.foot{margin-top:8px;padding:7px 9px;background:#fcf1f7;border-radius:5px;color:#50434f;font-size:7pt;line-height:1.32}
+.foot strong{color:var(--pink)}
+.end{display:flex;justify-content:space-between;color:#8b7786;margin-top:8px;padding-top:5px;border-top:1px solid var(--line);font-size:7.2pt}
+.extra{width:210mm;margin:10px auto 40px;padding:18px 22px;background:#fff;box-shadow:0 2px 12px #0001;font-size:13px;line-height:1.6}
+.extra h2{color:var(--pink);margin-top:0}
+.extra details{border-bottom:1px solid #eee;padding:10px 0}
+.extra summary{cursor:pointer;font-weight:700;color:var(--pink)}
+.extra p{margin:7px 0}
+.extra li{margin:3px 0}
+@page{size:A4 portrait;margin:0}
+@media print{html,body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.print-actions,.extra{display:none!important}.sheet{margin:0;padding:9.5mm 10.2mm 8.5mm;width:210mm;height:297mm;min-height:0;max-height:297mm;box-shadow:none;page-break-after:avoid;break-after:avoid}a{text-decoration:none!important}}
+@media screen and (max-width:850px){.print-actions,.extra{width:100%;max-width:100%;}.sheet{transform-origin:top left;max-width:none}.print-actions{margin-top:0}}
+</style>
+</head>
+<body>
+<div class="print-actions"><span>GoalWise AI V13 · Hướng dẫn 1 trang A4 + phần xử lý lỗi mở rộng</span><button onclick="window.print()">In / Lưu thành PDF</button></div>
+<main class="sheet">
+<header>
+<div class="eyebrow">YOFI / HƯỚNG DẪN THAO TÁC DEMO</div>
+<h1>GOALWISE AI V13</h1>
+<p class="subtitle">Biến lịch sử thu–chi thành kế hoạch ngân sách, cảnh báo chi tiêu và lộ trình tiết kiệm phù hợp.</p>
+<div class="urlbox">
+<div><div class="label">MỞ DEMO TRỰC TUYẾN | KHÔNG CẦN ĐĂNG NHẬP</div><div><a href="https://goalwise-yofi-demo.onrender.com/" target="_blank" rel="noopener">https://goalwise-yofi-demo.onrender.com/</a></div><p>Nhấn đường dẫn hoặc quét QR. Khuyến nghị mở bằng Chrome/Edge trên máy tính; bản thử nghiệm dùng dữ liệu mô phỏng.</p></div>
+<a href="https://goalwise-yofi-demo.onrender.com/" aria-label="Mở demo GoalWise"><img class="qr" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=2&data=https%3A%2F%2Fgoalwise-yofi-demo.onrender.com%2F" alt="QR dẫn đến GoalWise demo"></a>
+</div>
+<div class="path"><b>QUY TRÌNH NHANH</b> &nbsp; Đồng ý dữ liệu → Đặt mục tiêu → Tạo đề xuất → Duyệt → Theo dõi → Tiết kiệm</div>
+</header>
+<section class="columns">
+<div>
+<h2 class="section">01 &nbsp; THAO TÁC THEO TỪNG BƯỚC</h2>
+<div class="item"><span class="name">1. Mở demo & đồng ý dữ liệu</span><p>Chọn <b>“Lập kế hoạch cùng AI”</b> → tích <b>“Tôi đồng ý sử dụng dữ liệu demo…”</b> → <b>“Tiếp tục”</b>. Không liên kết tài khoản thật; cần tích đồng ý trước khi tạo kế hoạch.</p></div>
+<div class="item"><span class="name">2. Xem thu–chi & đặt mục tiêu</span><p>Ở <b>“Bức tranh tài chính”</b>, xem thu nhập, tổng chi và danh mục. Chọn <b>“Tạo mục tiêu”</b>: ví dụ laptop <b>18 triệu</b>, đã có <b>2 triệu</b>, thời hạn <b>8 tháng</b>, dự phòng <b>300.000đ/tháng</b> → <b>“Tiếp tục tối ưu ngân sách”</b>.</p></div>
+<div class="item"><span class="name">3. Xác nhận mức chi tối thiểu</span><p>Rà soát Mua sắm, Giải trí và Đăng ký dịch vụ; có thể bấm <b>“AI gợi ý mức chi”</b>. Tích <b>“Tôi xác nhận có thể duy trì các mức chi này”</b> rồi bấm <b>“Tạo đề xuất”</b>.</p></div>
+<div class="item"><span class="name">4. Kiểm tra & duyệt ngân sách</span><p>So sánh <b>Hiện tại / Đề xuất</b>, xem <b>“Vì sao đề xuất?”</b>. Khóa danh mục không muốn giảm; chọn <b>“Tối ưu lại”</b> nếu cần. Chỉ khi phù hợp, bấm <b>“Áp dụng kế hoạch”</b>.</p></div>
+<div class="item"><span class="name">5. Thử thông báo vượt ngân sách</span><p>Vào <b>“Mục tiêu”</b> → bật <b>“Bật thông báo chi tiêu tự động (mô phỏng)”</b> → thử <b>“Mua sắm +200.000 ₫”</b> hoặc một khoản Y tế. Xem cảnh báo/chuông và tác động đến khả năng tiết kiệm.</p></div>
+<div class="item"><span class="name">6. Xem cách cân đối tháng này và các tháng sau  <span style="color:#0f8060">[MỚI]</span></span><p>Mở <b>“Điều chỉnh khi có chi phí đột xuất”</b> để xem khoản linh hoạt có thể bù trong tháng; bấm <b>“Áp dụng cho tháng này”</b> nếu đồng ý. Nếu cuối kỳ vẫn thiếu, xem bảng <b>“Xem trước: ngân sách các tháng sau”</b>, mở <b>“Chi tiết”</b> theo tháng, rồi chọn bù thiếu hay giãn hạn. Xem lại bảng tại <b>“Mục tiêu”</b> / <b>“Tiết kiệm”</b>.</p></div>
+<div class="item"><span class="name">7. Lộ trình tích lũy, ngân hàng & PDF</span><p>Vào <b>“Tiết kiệm”</b> → <b>“Chọn thời điểm gửi và so sánh ngân hàng”</b>. Nhập thời điểm, số tiền, ngân hàng đang dùng, ưu tiên lãi cao/rút linh hoạt/không mở thêm tài khoản; bấm <b>“So sánh cùng AI”</b>. Xem kỳ hạn và điều kiện rút. Xuất báo cáo ở <b>“Kế hoạch”</b> hoặc <b>“Mục tiêu”</b> → chọn <b>Save as PDF</b>.</p></div>
+</div>
+<div>
+<h2 class="section">02 &nbsp; TÌNH HUỐNG NÊN THỬ</h2>
+<div class="case"><b>A. Cảnh báo vượt mua sắm</b><p>Đã chi 550.000đ trên mức 600.000đ; thêm 200.000đ → <b>vượt 150.000đ</b>. Xem cảnh báo và thử cân đối danh mục linh hoạt khác nếu còn dư địa.</p></div>
+<div class="case"><b>B. Xem phân bổ 7 tháng còn lại [MỚI]</b><p>Thử chi Y tế <b>+650.000đ</b>; nếu mục tiêu cuối 8 tháng còn thiếu, xem phương án góp thêm khoảng <b>92.858đ/tháng</b> cho tháng 2–8 (nếu danh mục không khóa, còn đủ dư địa). Xem trước bảng chi từng tháng rồi mới duyệt.</p></div>
+<div class="case"><b>C. Thời hạn quá gấp</b><p>Đổi mục tiêu từ 8 → 2 tháng: ứng dụng có thể đề xuất giãn hạn hoặc rà soát thu–chi, không ép cắt khoản thiết yếu.</p></div>
+<div class="case"><b>D. Thu nhập chỉ còn 2 triệu</b><p><b>“Chế độ Demo”</b> → cập nhật thu nhập 2.000.000đ → tạo lại kế hoạch. Nếu dòng tiền âm, ưu tiên <b>“Rà soát thu chi”</b>.</p></div>
+
+<h2 class="subsection">03 &nbsp; LỖI THƯỜNG GẶP → CÁCH KHẮC PHỤC</h2>
+<div class="faq"><b>Không bấm được “Tạo đề xuất”</b><p>Kiểm tra 3 mức chi tối thiểu hợp lệ, tích lại ô xác nhận. Sửa mức chi làm mất xác nhận cũ.</p></div>
+<div class="faq"><b>Chưa vào được “Mục tiêu” / “Tiết kiệm”</b><p>Cần đồng ý dữ liệu và <b>duyệt kế hoạch</b>. Nếu dòng tiền âm, GoalWise tạm hoãn gửi tiết kiệm → <b>“Rà soát thu chi”</b>.</p></div>
+<div class="faq"><b>Không có cảnh báo sau giao dịch</b><p>Kiểm tra đã bật thông báo ở <b>“Mục tiêu”</b>, đã duyệt ngân sách, và giao dịch đã đạt/vượt ngưỡng. Xem biểu tượng chuông.</p></div>
+<div class="faq"><b>Không thấy bảng điều chỉnh tháng sau</b><p>Khi chưa có khoản thiếu cuối kỳ, không cần bù. Vào <b>“Tiết kiệm”</b> xem ngân sách dự kiến, hoặc thử Y tế +650.000đ để tạo tình huống thiếu.</p></div>
+<div class="faq"><b>Không giảm được danh mục để bù</b><p>Danh mục có thể <b>bị khóa</b>, đã chi hết hoặc chạm mức tối thiểu. Kiểm tra hạn mức; không tự giảm thiết yếu/dự phòng.</p></div>
+<div class="faq"><b>Không có đề xuất ngân hàng</b><p>Kiểm tra tiền gửi &gt; 0, không vượt tiền dự kiến; chọn kỳ hạn phù hợp. Nếu chọn <b>“Không muốn mở thêm tài khoản”</b>, hãy chọn ngân hàng đang dùng.</p></div>
+<div class="faq"><b>Gemini không phản hồi / hiển thị Offline</b><p>AI API có thể chưa sẵn sàng. Bản demo tiếp tục tính toán và gợi ý dự phòng theo quy tắc; không cần đăng nhập Gemini.</p></div>
+<div class="faq"><b>Muốn xóa thao tác thử hoặc thu hồi đồng ý</b><p>Chọn <b>“Chế độ Demo” → “Đặt lại dữ liệu”</b> để thử lại từ đầu (cần tích đồng ý lại). Chọn <b>“Thu hồi đồng ý”</b> để dừng sử dụng dữ liệu demo.</p></div>
+<div class="faq"><b>Website không mở / báo lỗi kết nối</b><p>Kiểm tra Internet, thử tải lại Chrome/Edge; máy chủ Render có thể đang khởi động.</p></div>
+</div>
+</section>
+<footer>
+<div class="foot"><strong>MINH BẠCH VỀ DEMO:</strong> Tính toán tài chính, cảnh báo và kiểm tra giới hạn hoạt động theo quy tắc; Gemini hỗ trợ giải thích/chọn phương án khi kết nối thành công. Ngân sách tương lai là dự kiến, không phải giao dịch thực. Lãi suất là dữ liệu tham khảo (snapshot 25/11/2026), cần xác minh với ngân hàng; không có giao dịch gửi tiền thật.</div>
+<div class="end"><span>Yofi · GoalWise AI V13</span><span>HƯỚNG DẪN 1 TRANG A4  |  03.12.2026</span></div>
+</footer>
+</main>
+<section class="extra">
+<h2>Giải thích chi tiết các sự cố khi trải nghiệm GoalWise</h2>
+<p>Phần dưới đây là tài liệu hỗ trợ khi đọc bản HTML. <strong>Chỉ trang A4 bên trên được in thành PDF</strong>, còn hướng dẫn mở rộng này chỉ xuất hiện trên màn hình.</p>
+<details><summary>1. Vì sao nút “Tạo đề xuất” bị mờ hoặc bấm không có phản hồi?</summary><p>Ba mục chi linh hoạt (Mua sắm, Giải trí, Đăng ký dịch vụ) phải có mức chi tối thiểu hợp lệ. Nếu chỉnh bất kỳ mức nào, GoalWise yêu cầu xác nhận lại khả năng duy trì ngân sách. Hãy kiểm tra số nhập, tích ô “Tôi xác nhận có thể duy trì các mức chi này” sau cùng, rồi bấm “Tạo đề xuất”.</p></details>
+<details><summary>2. Vì sao không thể vào màn hình Tiết kiệm?</summary><p>Khi chưa duyệt một kế hoạch khả thi, màn hình có thể chỉ hiển thị hướng dẫn tạo kế hoạch. Nếu thu nhập không đủ chi phí thiết yếu, trả nợ và dự phòng, GoalWise sẽ không đề xuất gửi tiền vào sản phẩm kỳ hạn. Vào “Kế hoạch” hoặc “Rà soát thu chi”, cân đối dòng tiền trước và không giả định nên rút quỹ dự phòng.</p></details>
+<details><summary>3. Vì sao bấm +200.000đ mà không có cảnh báo?</summary><p>Đầu tiên duyệt ngân sách, vào Mục tiêu bật thông báo tự động. Cảnh báo phát sinh khi giao dịch làm khoản chi tiến đến hoặc vượt ngưỡng đã đặt; nếu chưa đủ lớn có thể chưa có thông báo mới. Kiểm tra mục chuông; thử trên hồ sơ mẫu theo chuỗi có chi 550.000đ trong hạn mức 600.000đ.</p></details>
+<details><summary>4. GoalWise bù khoản vượt từ các danh mục khác ra sao?</summary><p>Ứng dụng kiểm tra phần chưa chi của các khoản linh hoạt còn có thể điều chỉnh. Mức cắt không được đưa xuống dưới chi phí tối thiểu đã duyệt; mục bị khóa và mục thiết yếu không bị tự cắt. Phần không bù được trong tháng làm thay đổi số tiền tiết kiệm kỳ này và dự báo hoàn thành mục tiêu.</p></details>
+<details><summary>5. Làm sao thấy ngân sách tháng 2–8 điều chỉnh thế nào?</summary><p>Sau khi có giao dịch gây thiếu ở cuối kỳ, mở “Mục tiêu có nguy cơ trễ hạn”, xem “Xem trước: ngân sách các tháng sau”. Bảng hiển thị mức chi linh hoạt, số tiền tiết kiệm, tích lũy cuối từng tháng. Mở “Chi tiết” để đọc đủ 10 danh mục; sau đó chỉ chọn phương án bù nếu phù hợp. Ngân sách các tháng sau là mức dự kiến và sẽ cần tính lại khi xuất hiện giao dịch mới.</p></details>
+<details><summary>6. Vì sao không xuất hiện nút bù các tháng sau?</summary><p>Nếu chưa có thiếu hụt cuối kỳ hoặc không còn dư địa giảm chi hợp lệ, ứng dụng sẽ không cung cấp phương án cắt chi đó. Hãy xem lựa chọn giãn hạn hoặc rà soát thu chi. Đừng hạ mức chi tối thiểu chỉ để ép thuật toán cho phép.</p></details>
+<details><summary>7. Vì sao không có hai ngân hàng để so sánh?</summary><p>Số tiền dự định gửi phải dương và không vượt vốn dự kiến. Kỳ hạn gửi phải kết thúc trước lúc cần dùng tiền. Khi ưu tiên giữ nguyên ngân hàng đang dùng, cần chọn ngân hàng; nếu dữ liệu không đầy đủ, app có thể báo không đủ điều kiện so sánh. Lãi suất mang tính tham khảo có ngày lưu dữ liệu; không phải báo giá thời gian thực.</p></details>
+<details><summary>8. Vì sao bấm “So sánh cùng AI” nhưng vẫn nhận kết quả theo quy tắc?</summary><p>Gemini chỉ thực hiện giải thích/lựa chọn khi backend có kết nối API và nhận được phản hồi hợp lệ. Nếu không, GoalWise vẫn sử dụng bộ quy tắc để lọc phương án và hiển thị lý do; giao diện thường ghi trạng thái “Offline”. Không nhập API key vào trang sản phẩm hay dữ liệu ngân hàng cá nhân thật.</p></details>
+<details><summary>9. Đặt lại và quyền đồng ý dữ liệu ở đâu?</summary><p>Trên thanh đầu trang bấm “Chế độ Demo”. “Đặt lại dữ liệu” nạp lại hồ sơ mô phỏng ban đầu và xóa kế hoạch/giao dịch thử, làm quyền đồng ý cũ không còn hiệu lực; hãy tích đồng ý lại để tiếp tục. “Thu hồi đồng ý” cũng nằm tại trang này. Hiện chưa có nút riêng “Xóa thao tác thử” trực tiếp trên thanh đầu trang.</p></details>
+<details><summary>10. Vì sao trang không mở hoặc tải rất lâu?</summary><p>Kiểm tra URL đúng https://goalwise-yofi-demo.onrender.com/ và kết nối mạng, tải lại trang. Máy chủ Render trên gói dùng thử có thể cần khởi động lại. Có thể thử cửa sổ ẩn danh nếu trình duyệt đang giữ dữ liệu phiên cũ; lưu ý cửa sổ ẩn danh sẽ bắt đầu một hồ sơ riêng.</p></details>
+</section>
+</body></html>
