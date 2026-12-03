@@ -19,8 +19,15 @@ jobs:
           google-chrome --version
           mkdir -p output
           google-chrome --headless --no-sandbox --disable-gpu --no-pdf-header-footer --disable-dev-shm-usage --virtual-time-budget=12000 --print-to-pdf="$PWD/output/GoalWise_AI_V13_Huong_dan_BTC_A4_chi_tiet.pdf" "file://$PWD/GoalWise_AI_V13_Huong_dan_BTC_A4_chi_tiet.html"
-          pdfinfo output/GoalWise_AI_V13_Huong_dan_BTC_A4_chi_tiet.pdf | grep -E 'Pages:|Page size:'
-          test "$(pdfinfo output/GoalWise_AI_V13_Huong_dan_BTC_A4_chi_tiet.pdf | awk '/Pages:/ {print $2}')" = "1"
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          data=Path("output/GoalWise_AI_V13_Huong_dan_BTC_A4_chi_tiet.pdf").read_bytes()
+          assert data.startswith(b"%PDF-"), "PDF header not found"
+          pages=len(re.findall(rb"/Type\s*/Page(?!s)\b",data))
+          print(f"PDF size: {len(data)} bytes; page objects: {pages}")
+          assert pages==1, "Expected exactly one A4 page"
+          PY
       - name: Upload PDF as artifact
         uses: actions/upload-artifact@v4
         with:
